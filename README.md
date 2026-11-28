@@ -23,7 +23,6 @@ I’m also exploring which parts of a complex task benefit from a **specialist m
 
 <!-- visitors:start -->
 
-*[@Kaustubhdalvi](https://github.com/Kaustubhdalvi) · 2*
 
 <!-- visitors:end -->
 
