@@ -1,0 +1,19 @@
+name: Claim a biscuit point
+description: Link one paid biscuit to your GitHub username.
+title: "Claim a biscuit point"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open one claim per payment. Include the issue number (for example, **Biscuit #123**) in the payment note so Kaustubh can match it to your visit.
+
+        Already paid without a note? Email the issue number and your payment reference privately to **kaustubhdalvi.20@gmail.com**. Keep receipts and payment details out of this public issue.
+
+        Once Kaustubh verifies the payment, your visit earns one point. [Return to the paid bowl](https://kaustubhdalvi.github.io/Kaustubhdalvi/feed-and-play.html#methods).
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Leaderboard credit
+      options:
+        - label: Credit my GitHub username on the public leaderboard for this payment.
+          required: true

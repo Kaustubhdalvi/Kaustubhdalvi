@@ -1,6 +1,9 @@
 name: Update the garden and bookshelf
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/biscuit-payments.json']
   issues:
     types: [opened, edited, deleted, transferred]
   discussion_comment:

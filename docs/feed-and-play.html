@@ -1,107 +1,340 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Feed &amp; Play · The Welcoming Committee</title>
-<link rel="canonical" href="https://github.com/Kaustubhdalvi#the-welcoming-committee">
-<style>
-:root{color-scheme:light dark;--bg:#f5f6f0;--panel:#fffefa;--ink:#233b30;--muted:#526459;--line:#cbd5c8;--accent:#275d4b}
-@media(prefers-color-scheme:dark){:root{--bg:#13211c;--panel:#1d3027;--ink:#edf0e6;--muted:#c2cfc4;--line:#42594b;--accent:#a6d9bc}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{width:min(100% - 32px,720px);margin:clamp(24px,7vh,70px) auto}
-main>a{font-size:.875rem}
-a,button{color:var(--accent);text-underline-offset:.2em}
-h1{font:normal clamp(2.2rem,7vw,3.4rem)/1.07 Georgia,serif;letter-spacing:-.045em;margin:26px 0 12px}
-p{margin:8px 0 16px}
-section{padding:clamp(16px,4vw,28px);border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-top:20px}
-h2{font-size:1.08rem;margin:0 0 12px}
-output{display:block;font:600 2rem/1.2 ui-monospace,monospace;letter-spacing:-.07em}
-time,small{color:var(--muted);font-size:.84rem}
-ul{list-style:none;padding:0;margin:20px 0 8px}.method{color:var(--accent);background:none;border:0;padding:2px 0;font-weight:650;cursor:pointer}.method:hover{text-decoration:underline}.info{font-size:.92rem;color:var(--muted)}
-li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
-button{font:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;margin-right:12px}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-#claim{display:inline-block;color:var(--panel);background:var(--accent);border-radius:8px;padding:8px 14px;font-weight:650;text-decoration:none}
-#claim:hover{text-decoration:underline}
-</style>
-</head>
-<body><main>
-<a id="yard" href="https://github.com/Kaustubhdalvi#the-welcoming-committee">Watch the puppies on the GitHub profile</a>
-<h1>Pip’s guestbook</h1>
-<p>How would you spend a minute with Pip and the puppies? Leave a new top-level guestbook comment containing just <code>pet</code>, <code>cuddle</code>, <code>treat</code>, <code>play</code>, <code>comfort</code>, or <code>boop</code>. Everyone shares one free visit every 12 hours. The first eligible guest earns one leaderboard point under their GitHub username.</p>
-<p><a id="claim" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/discussions/3">Open the guestbook</a></p>
-<p role="status" id="message"></p>
-<button id="retry" type="button" hidden>Check again</button>
-<section id="free-visit" hidden><h2>Next free visit</h2><output id="countdown" aria-live="off"></output><time id="deadline"></time></section>
-<section id="methods" aria-labelledby="biscuit-heading"><h2 id="biscuit-heading">Buy the pups a biscuit 🦴</h2>
-<ul>
-<li><button type="button" class="method" data-method="paypal">PayPal</button><small>Payment link pending</small></li>
-<li><button type="button" class="method" data-method="crypto">Crypto</button><small>Wallet pending</small></li>
-<li><button type="button" class="method" data-method="qr">QR code</button><small>Code pending</small></li>
-</ul><p class="info" id="method-note" aria-live="polite">Paid visits will open when Kaustubh connects the payment details.</p></section>
-</main>
-<script>
-const message=document.querySelector('#message'),freeVisit=document.querySelector('#free-visit');
-const deadline=document.querySelector('#deadline'),countdown=document.querySelector('#countdown'),retry=document.querySelector('#retry');
-
-const slug='Kaustubhdalvi/Kaustubhdalvi', file='garden/last-feeding.json';
-let busy=false, timer, heldUntil=0;
-function stamp(s){
-  if(typeof s!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z$/.test(s))throw Error('UTC timestamp required');
-  const t=Date.parse(s);if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,19)!==s.slice(0,19))throw Error('invalid date');return t;
-}
-async function readState(url) {
-  const abort=new AbortController();const timeout=setTimeout(()=>abort.abort(),5000);
-  try {
-    const res=await fetch(url,{cache:'no-store',credentials:'omit',headers:{Accept:'application/vnd.github.raw+json'},signal:abort.signal});
-    if(!res.ok)throw Error('unavailable');
-    const s=await res.json();if(s?.version!==1||!Object.hasOwn(s,'next_free_at'))throw Error('missing cooldown');
-    return s.next_free_at===null?0:stamp(s.next_free_at);
-  }finally{clearTimeout(timeout)}
-}
-function remaining(){
-  const seconds=Math.max(0,Math.ceil((heldUntil-Date.now())/1000));
-  countdown.textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,'0')).join(':');
-  if(!seconds){clearInterval(timer);check()}
-}
-async function check(){
-  if(busy)return;
-  busy=true;clearInterval(timer);retry.disabled=true;
-  message.textContent='Checking the shared free visit…';
-  try {
-    let next;
-    try{next=await readState('https://api.github.com/repos/'+slug+'/contents/'+file+'?ref=main')}
-    catch{next=await readState('https://raw.githubusercontent.com/'+slug+'/main/'+file+'?checked='+Date.now())}
-    if(next>Date.now()){
-      heldUntil=next;message.textContent='The shared bowl has been claimed.';
-      freeVisit.hidden=false;deadline.dateTime=new Date(next).toISOString();deadline.textContent=new Date(next).toISOString().slice(0,19).replace('T',' ')+' UTC';
-      remaining();timer=setInterval(remaining,1000);
-    }else{
-      freeVisit.hidden=true;message.textContent='The free bowl is available.';
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Buy the pups a biscuit · The Welcoming Committee</title>
+  <link rel="canonical" href="https://kaustubhdalvi.github.io/Kaustubhdalvi/feed-and-play.html#methods">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #f0f6fa;
+      --panel: #ffffff;
+      --ink: #162d3d;
+      --muted: #476173;
+      --rule: #c1d3df;
+      --link: #245b78;
+      --glacier: #afe1f0;
+      --midnight: #142333;
+      --button-border: #527289;
     }
-    retry.hidden=true;
-  }catch{
-    freeVisit.hidden=true;retry.hidden=false;
-    message.textContent='The timer is unavailable. You can still leave a guestbook comment. The garden checks eligibility when it records your visit.';
-  }
-  finally{busy=false;retry.disabled=false}
-}
-const instructions={
-  paypal:'The PayPal checkout link will appear here when it is connected.',
-  crypto:'The receiving wallet and its network will appear here when they are connected.',
-  qr:'The payment QR code will appear here when it is connected.'
-};
-for(const option of document.querySelectorAll('.method')){
-  option.addEventListener('click',()=>{document.querySelector('#method-note').textContent=instructions[option.dataset.method]});
-}
-retry.addEventListener('click',check);
-if(location.hash==='#methods'||new URLSearchParams(location.search).has('free_at')){
-  check();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
-}else{
-  location.replace(document.querySelector('#yard').href);
-}
-</script></body></html>
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #0d1721;
+        --panel: #142333;
+        --ink: #f0f6fc;
+        --muted: #b1c8d8;
+        --rule: #3b566c;
+        --link: #afe1f0;
+      }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 1rem/1.55 system-ui, -apple-system, sans-serif;
+    }
+    main { width: min(calc(100% - 32px), 820px); margin: 0 auto; padding: 24px 0 48px; }
+    nav { margin-bottom: 15px; }
+    nav a, .text-button { font-size: .86rem; }
+    a, .text-button { color: var(--link); text-underline-offset: .2em; }
+    a:hover, .text-button:hover { text-decoration-thickness: 2px; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #4485aa; outline-offset: 4px; }
+    .hero {
+      overflow: hidden;
+      color: #f0f6fc;
+      background: var(--midnight);
+      border: 1px solid #496a80;
+      border-radius: 14px;
+    }
+    .hero-copy {
+      padding: clamp(20px, 4vw, 38px) clamp(18px, 4vw, 36px) 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+    h1 { font-size: clamp(2.1rem, 5.4vw, 3.25rem); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
+    .status { display: flex; align-items: center; gap: .55rem; margin-top: .65rem; font-size: .9rem; color: var(--glacier); }
+    .status::before { content: ""; width: .44rem; height: .44rem; flex-shrink: 0; border-radius: 50%; background: var(--glacier); }
+    .price { align-self: flex-start; border-left: 1px solid #496a80; padding-left: clamp(12px, 3vw, 24px); white-space: nowrap; color: var(--glacier); font: 500 clamp(1.25rem, 3vw, 1.8rem)/1.15 system-ui, sans-serif; }
+    .price small { display: block; text-align: right; font-size: .65rem; letter-spacing: .14em; margin-top: .3em; }
+    .yard-art { display: block; width: 100%; height: auto; margin: clamp(12px, 2.5vw, 22px) auto 0; aspect-ratio: 1152/168; }
+    section + section { margin-top: 24px; }
+    .panel { margin-top: 20px; padding: clamp(17px, 4vw, 32px); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; }
+    h2 { font-size: clamp(1.65rem, 3.5vw, 2rem); line-height: 1.15; letter-spacing: -.03em; }
+    h3 { font-size: 1.05rem; line-height: 1.4; }
+    .small, .note { color: var(--muted); font-size: .875rem; }
+    .method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    .method { min-width: 0; padding: 18px 0; display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; }
+    .method:first-child { margin-right: 20px; }
+    .method + .method { padding-left: 22px; border-left: 1px solid var(--rule); }
+    .address { font-size: .92rem; overflow-wrap: anywhere; user-select: all; }
+    .amount { color: var(--ink); font-size: 1.08rem; font-weight: 650; }
+    .method .note { font-size: .81rem; }
+    .claim-number { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .81rem; color: var(--muted); }
+    .claim-number input { border: 1px solid var(--rule); border-radius: 5px; background: var(--panel); color: var(--ink); padding: 5px 7px; width: 6.3rem; font: inherit; }
+    .claim-number input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: auto; padding-top: .35rem; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: .4rem .85rem;
+      color: #162d3d;
+      border: 1px solid var(--button-border);
+      background: var(--glacier);
+      border-radius: 8px;
+      text-decoration: none;
+      font: 650 .86rem/1.3 system-ui, sans-serif;
+    }
+    .button:hover { background: #c7eef8; }
+    .text-button { background: transparent; padding: .35rem 0; border: 0; font-family: inherit; text-decoration: underline; cursor: pointer; }
+    .crypto { display: flex; align-items: baseline; gap: 12px; padding-top: 14px; }
+    .claim { margin: 21px 0; }
+    .claim-link { font-weight: 650; }
+    .claim p { margin-top: 5px; }
+    .guest { margin-top: 26px; padding: 0 clamp(3px, 1vw, 9px); }
+    .guest h2 { margin-bottom: 8px; }
+    .words { margin: 13px 0; color: var(--link); font-size: clamp(.9rem, 2.6vw, 1.03rem); line-height: 1.8; }
+    .words span { padding-right: .4rem; }
+    .guest-link { display: inline-block; margin-top: 10px; font-weight: 650; }
+    #timer-details { margin-top: 12px; scroll-margin-top: 20px; }
+    #free-visit output { font-variant-numeric: tabular-nums; font-weight: 650; }
+    @media (max-width: 600px) {
+      .method-grid { grid-template-columns: minmax(0, 1fr); }
+      .method:first-child { margin: 0; }
+      .method + .method { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+    }
+  </style>
+  <script defer src="./biscuit-rates.js"></script>
+</head>
+<body>
+  <main id="methods">
+    <nav aria-label="Profile"><a id="yard" href="https://github.com/Kaustubhdalvi#the-welcoming-committee">← The Welcoming Committee</a></nav>
+    <header class="hero">
+      <div class="hero-copy">
+        <div>
+          <h1>Buy the pups a biscuit</h1>
+          <p class="status">The Paid bowl is available.</p>
+        </div>
+        <p class="price">$1.00 <small>USD</small></p>
+      </div>
+      <img class="yard-art" src="https://raw.githubusercontent.com/Kaustubhdalvi/Kaustubhdalvi/main/assets/pip-guest-yard-hd-still.png" width="1152" height="168" alt="">
+    </header>
+    <section class="panel" aria-labelledby="payment-heading">
+      <h2 id="payment-heading">Send a biscuit</h2>
+      <div class="claim">
+        <a class="claim-link" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-biscuit.yml" target="_blank" rel="noopener">Open a biscuit claim ↗</a>
+        <p>For leaderboard credit, open a claim on GitHub, then add its number to your payment note (for example, <strong>Biscuit #123</strong>). Each $1 payment Kaustubh verifies earns your GitHub username <strong>1 point</strong>.</p>
+      </div>
+      <div class="method-grid">
+        <div class="method">
+          <h3>PayPal</h3>
+          <p class="amount">$1.00 USD</p>
+          <p class="address" id="paypal-address">kaustubhdalvi.20@gmail.com</p>
+          <p class="note">Use this email in PayPal’s Send &amp; Request.</p>
+          <div class="actions">
+            <a class="button" href="https://www.paypal.com/myaccount/transfer/homepage" target="_blank" rel="noopener">Open PayPal ↗</a>
+            <button class="text-button" type="button" data-copy="paypal-address" hidden>Copy email</button>
+          </div>
+        </div>
+        <div class="method">
+          <h3>UPI</h3>
+          <p class="amount" id="upi-amount" aria-live="polite">$1.00 in INR</p>
+          <p class="address" id="upi-address">kaustubhdalvi.20-3@okhdfcbank</p>
+          <p class="note" id="upi-rate-note" role="status">A current USD to INR rate is needed to pay with UPI.</p>
+          <label class="claim-number" id="upi-claim-field" hidden>GitHub claim # (optional)
+            <input id="upi-claim" type="text" inputmode="numeric" maxlength="10" pattern="[1-9][0-9]{0,9}" aria-describedby="upi-claim-hint">
+          </label>
+          <p class="note" id="upi-claim-hint" aria-live="polite" hidden>Enter only the number, such as 123.</p>
+          <div class="actions">
+            <a class="button" id="upi-pay" hidden>Open UPI app</a>
+            <button class="text-button" type="button" id="upi-retry" hidden>Retry rate</button>
+            <button class="text-button" type="button" data-copy="upi-address" hidden>Copy UPI ID</button>
+          </div>
+        </div>
+      </div>
+      <div class="crypto"><h3>Crypto</h3><span class="small">Coming soon</span></div>
+      <p class="small" style="margin-top:16px">Already paid without a note? <a href="mailto:kaustubhdalvi.20@gmail.com?subject=Biscuit%20payment%20reference">Email Kaustubh</a> your claim number and payment reference privately.</p>
+      <p id="copy-status" role="status" class="small"></p>
+    </section>
+    <section class="guest" id="guestbook" aria-labelledby="guest-heading">
+      <h2 id="guest-heading">Sit with the pups</h2>
+      <p>How would you spend a minute with Pip and the puppies?</p>
+      <p class="words"><span aria-hidden="true">🐾</span> <strong>pet</strong> · <strong>cuddle</strong> · <strong>treat</strong> · <strong>play</strong> · <strong>comfort</strong> · <strong>boop</strong></p>
+      <p class="small">Leave one word in a new top-level guestbook comment. The first eligible comment earns 1 point and starts the shared 12-hour wait for the next free visit.</p>
+      <a class="guest-link" id="claim" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/discussions/3">Open the guestbook →</a>
+      <div id="timer-details" hidden>
+        <p class="small" role="status" id="message"></p>
+        <div id="free-visit" hidden>
+          <output id="countdown" aria-live="off"></output> · <time class="small" id="deadline"></time>
+        </div>
+        <button class="text-button" id="retry" type="button" hidden>Check again</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const select = selector => document.querySelector(selector);
+    const freeTimerRequested = new URLSearchParams(location.search).has('free_at');
+
+    function updateUpiLink() {
+      const pay = select('#upi-pay');
+      if (!pay.dataset.amount) return;
+      const claim = select('#upi-claim');
+      select('#upi-claim-hint').hidden = claim.validity.valid;
+      claim.setAttribute('aria-invalid', String(!claim.validity.valid));
+      if (!claim.validity.valid) {
+        pay.hidden = true;
+        pay.removeAttribute('href');
+        return;
+      }
+      const params = new URLSearchParams({pa: select('#upi-address').textContent, pn: 'Kaustubh Dalvi', am: pay.dataset.amount, cu: 'INR'});
+      if (claim.value) params.set('tn', 'Biscuit #' + claim.value);
+      pay.href = 'upi://pay?' + params.toString().replace(/\+/g, '%20');
+      pay.hidden = false;
+    }
+
+    async function refreshRate() {
+      const amount = select('#upi-amount');
+      const note = select('#upi-rate-note');
+      const pay = select('#upi-pay');
+      const retry = select('#upi-retry');
+      if (retry.disabled) return;
+      retry.disabled = true;
+      retry.hidden = true;
+      pay.hidden = true;
+      pay.removeAttribute('href');
+      delete pay.dataset.amount;
+      amount.textContent = '$1.00 in INR';
+      note.textContent = 'Checking the latest USD to INR rate…';
+      try {
+        const quote = await window.BiscuitRates.getInrQuote();
+        const inr = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'}).format(Number(quote.amount));
+        const date = new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(quote.date + 'T00:00:00Z'));
+        amount.textContent = inr + ' INR';
+        note.textContent = quote.source + ' · ' + date;
+        pay.dataset.amount = quote.amount;
+        select('#upi-claim-field').hidden = false;
+        updateUpiLink();
+      } catch {
+        select('#upi-claim-field').hidden = true;
+        select('#upi-claim-hint').hidden = true;
+        note.textContent = 'The current rate is unavailable. Retry to get the INR amount.';
+        retry.hidden = false;
+      } finally {
+        retry.disabled = false;
+      }
+    }
+
+    function enableCopy() {
+      if (!navigator.clipboard?.writeText) return;
+      for (const button of document.querySelectorAll('[data-copy]')) {
+        button.hidden = false;
+        button.addEventListener('click', async () => {
+          const address = document.getElementById(button.dataset.copy).textContent;
+          try {
+            await navigator.clipboard.writeText(address);
+            select('#copy-status').textContent = button.dataset.copy === 'upi-address' ? 'UPI ID copied.' : 'PayPal email copied.';
+          } catch {
+            select('#copy-status').textContent = 'Select the address to copy it manually.';
+          }
+        });
+      }
+    }
+
+    let timer;
+    let checking = false;
+    async function readFreeVisit(url) {
+      const abort = new AbortController();
+      const timeout = setTimeout(() => abort.abort(), 5000);
+      try {
+        const response = await fetch(url, {cache: 'no-store', credentials: 'omit', headers: {Accept: 'application/vnd.github.raw+json'}, signal: abort.signal});
+        if (!response.ok) throw Error('Unable to read the garden');
+        const state = await response.json();
+        if (state?.version !== 1 || !Object.hasOwn(state, 'next_free_at')) throw Error('Missing cooldown');
+        if (state.next_free_at === null) return 0;
+        const value = state.next_free_at;
+        if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(value)) throw Error('Invalid UTC date');
+        const time = Date.parse(value);
+        if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 19) !== value.slice(0, 19)) throw Error('Invalid date');
+        return time;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function checkFreeVisit() {
+      if (checking) return;
+      checking = true;
+      clearInterval(timer);
+      const retry = select('#retry');
+      const message = select('#message');
+      const freeVisit = select('#free-visit');
+      retry.hidden = true;
+      message.textContent = 'Checking free visits…';
+      try {
+        const repo = 'Kaustubhdalvi/Kaustubhdalvi';
+        const file = 'garden/last-feeding.json';
+        let next;
+        try {
+          next = await readFreeVisit('https://api.github.com/repos/' + repo + '/contents/' + file + '?ref=main');
+        } catch {
+          next = await readFreeVisit('https://raw.githubusercontent.com/' + repo + '/main/' + file + '?checked=' + Date.now());
+        }
+        freeVisit.hidden = next <= Date.now();
+        if (freeVisit.hidden) {
+          message.textContent = 'A free guestbook visit is open.';
+        } else {
+          message.textContent = 'Next free guestbook visit';
+          const deadline = select('#deadline');
+          deadline.dateTime = new Date(next).toISOString();
+          deadline.textContent = deadline.dateTime.slice(0, 19).replace('T', ' ') + ' UTC';
+          function tick() {
+            const seconds = Math.max(0, Math.ceil((next - Date.now()) / 1000));
+            if (!seconds) {
+              clearInterval(timer);
+              queueMicrotask(checkFreeVisit);
+              return;
+            }
+            const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+            select('#countdown').textContent = parts.map(part => String(part).padStart(2, '0')).join(':');
+          }
+          timer = setInterval(tick, 1000);
+          tick();
+        }
+      } catch {
+        freeVisit.hidden = true;
+        retry.hidden = false;
+        message.textContent = 'The timer is unavailable. You can still leave a guestbook comment.';
+      } finally {
+        checking = false;
+      }
+    }
+
+    if (freeTimerRequested) {
+      select('#timer-details').hidden = false;
+      select('#retry').addEventListener('click', checkFreeVisit);
+      if (location.hash !== '#methods') select('#guestbook').scrollIntoView();
+      checkFreeVisit();
+    }
+    select('#upi-retry').addEventListener('click', refreshRate);
+    select('#upi-claim').addEventListener('input', updateUpiLink);
+    window.addEventListener('DOMContentLoaded', refreshRate);
+    setInterval(refreshRate, 60 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        refreshRate();
+        if (freeTimerRequested) checkFreeVisit();
+      }
+    });
+    enableCopy();
+  </script>
+</body>
+</html>

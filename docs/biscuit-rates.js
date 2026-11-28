@@ -1,0 +1,81 @@
+(() => {
+  'use strict';
+
+  const frankfurter = 'https://api.frankfurter.dev/v2/rate/USD/INR?providers=ECB';
+  const ecb = 'https://data-api.ecb.europa.eu/service/data/EXR/D.USD+INR.EUR.SP00.A?lastNObservations=1&detail=dataonly&format=csvdata';
+  const referencePage = 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html';
+  const day = 86400000;
+  const paise = new Intl.NumberFormat('en-US', {
+    useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+
+  function quote(date, rate, source, url) {
+    const published = Date.parse(date + 'T00:00:00Z');
+    const today = Math.floor(Date.now() / day) * day;
+    // Weekends and consecutive market holidays can separate two publishing days.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(published) ||
+        new Date(published).toISOString().slice(0, 10) !== date ||
+        published > today || today - published > 5 * day ||
+        !Number.isFinite(rate) || rate < 0.01) {
+      throw Error('No recent USD/INR reference rate.');
+    }
+    return { amount: paise.format(rate), date, source, url };
+  }
+
+  async function read(url, parse) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    try {
+      const res = await fetch(url, {
+        credentials: 'omit', cache: 'no-cache', signal: controller.signal
+      });
+      if (!res.ok) throw Error('Rate service unavailable.');
+      return await parse(res);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function fromFrankfurter(res) {
+    const pair = await res.json();
+    if (pair.base !== 'USD' || pair.quote !== 'INR') throw Error('Unexpected currency pair.');
+    return quote(pair.date, pair.rate, 'ECB via Frankfurter', frankfurter);
+  }
+
+  async function fromEcb(res) {
+    // ECB's dataonly CSV contains codes, ISO dates and numeric values.
+    const [header, ...rows] = (await res.text()).trim().split(/\r?\n/);
+    const columns = header.split(',');
+    const values = new Map();
+    for (const row of rows) {
+      const fields = row.split(',');
+      const key = fields[columns.indexOf('KEY')];
+      values.set(key, {
+        date: fields[columns.indexOf('TIME_PERIOD')],
+        rate: Number(fields[columns.indexOf('OBS_VALUE')])
+      });
+    }
+    const usd = values.get('EXR.D.USD.EUR.SP00.A');
+    const inr = values.get('EXR.D.INR.EUR.SP00.A');
+    if (!usd || !inr || usd.date !== inr.date || !(usd.rate > 0 && inr.rate > 0)) {
+      throw Error('Incomplete ECB cross rate.');
+    }
+    return quote(inr.date, inr.rate / usd.rate, 'ECB', referencePage);
+  }
+
+  async function getInrQuote() {
+    try {
+      return await read(frankfurter, fromFrankfurter);
+    } catch {
+      try {
+        return await read(ecb, fromEcb);
+      } catch (error) {
+        // Verified Friday closing reference. Stop using it at the next scheduled release.
+        if (Date.now() >= Date.parse('2026-11-30T15:00:00Z')) throw error;
+        return quote('2026-11-27', 101.9040 / 1.0957, 'ECB (last verified)', referencePage);
+      }
+    }
+  }
+
+  window.BiscuitRates = { getInrQuote };
+})();

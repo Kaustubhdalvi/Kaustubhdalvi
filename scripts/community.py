@@ -21,6 +21,9 @@ READING_PICK = "Recommend a research paper or book"
 EXTRA = "Request an extra meal for the profile puppies"
 EXTRA_CONFIRMATION = re.compile(r"Confirm extra meal #([1-9][0-9]{0,14})")
 EXTRA_CONSENT = "- [x] List my GitHub username for this extra meal once the owner verifies it."
+BISCUIT = "Claim a biscuit point"
+BISCUIT_CONSENT = "- [x] Credit my GitHub username on the public leaderboard for this payment."
+BISCUIT_LEDGER = ".github/biscuit-payments.json"
 FEED_CONSENT = "- [x] Credit my GitHub username on the public feeding leaderboard if this meal is accepted."
 VISIT_CONSENT = "- [x] List my GitHub username on the garden leaderboard for this visit."
 YARD_CONSENT = "- [x] Credit my GitHub username for this visit to [Pip’s yard](https://github.com/Kaustubhdalvi#pips-yard)."
@@ -38,7 +41,7 @@ query CommunityIssues($owner: String!, $name: String!, $after: String) {
     issues(first: 100, after: $after, states: [OPEN, CLOSED],
            orderBy: {field: CREATED_AT, direction: ASC}) {
       nodes {
-        number title body createdAt
+        id number title body createdAt
         author { __typename login ... on User { id } }
         transfers: timelineItems(first: 1, itemTypes: [TRANSFERRED_EVENT]) { totalCount }
         timelineItems(first: 1, itemTypes: [RENAMED_TITLE_EVENT]) {
@@ -200,6 +203,36 @@ def has_consent(body, label, *checkboxes):
     return form_field(body, label).replace("- [X] ", "- [x] ", 1) in checkboxes
 
 
+def biscuit_claim(issue):
+    author = issue.get("author") or {}
+    renames = issue["timelineItems"]["nodes"]
+    title = renames[0]["previousTitle"] if renames else issue["title"]
+    if (title == BISCUIT and not issue["transfers"]["totalCount"]
+            and author.get("__typename") == "User" and author.get("id") and issue.get("id")
+            and has_consent((issue.get("body") or "").replace("\r\n", "\n"), "Leaderboard credit", BISCUIT_CONSENT)):
+        return (issue["number"], issue["id"], author["id"])
+    return None
+
+
+def biscuit_counts(ledger):
+    """Each merchant-verified receipt has one recipient, identified by immutable GitHub IDs."""
+    receipts = ledger["receipts"]
+    tag = ledger["key_tag"]
+    if not isinstance(receipts, dict):
+        raise ValueError("Invalid biscuit payment ledger receipts.")
+    if receipts or tag is not None:
+        if not isinstance(tag, str) or not re.fullmatch(r"[0-9a-f]{64}", tag):
+            raise ValueError("Invalid biscuit payment ledger key.")
+    counts = Counter()
+    for fingerprint, claim in receipts.items():
+        if (not re.fullmatch(r"[0-9a-f]{64}", fingerprint) or not isinstance(claim, list) or len(claim) != 3
+                or type(claim[0]) is not int or claim[0] < 1
+                or not all(isinstance(value, str) and value for value in claim[1:])):
+            raise ValueError("Invalid biscuit payment ledger entry.")
+        counts[tuple(claim)] += 1
+    return counts
+
+
 def book_field(body, label, limit):
     value = form_field(body, label)
     if not value or value == "_No response_" or len(value) > limit:
@@ -226,7 +259,8 @@ def record_meal(events, kind, request, number, when, choice, comment=None):
     events.append(event)
 
 
-def build_community(issues, repository, extra_meals=False, events=None, guestbook=None, *, yard_caption=None):
+def build_community(issues, repository, extra_meals=False, events=None, guestbook=None, *, yard_caption=None,
+                    biscuit_payments=None):
     if not re.fullmatch(r"[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+", repository):
         raise ValueError("Expected a GitHub owner/repository name.")
     free = Counter()
@@ -271,6 +305,11 @@ def build_community(issues, repository, extra_meals=False, events=None, guestboo
             first_meal.setdefault(user_id, order)
             last = (when, number, user_id)
             record_meal(events, "free", number, number, when, choice, record if is_comment else None)
+        elif original == BISCUIT and biscuit_payments:
+            points = biscuit_payments.get(biscuit_claim(record), 0)
+            if points:
+                extras[user_id] += points
+                first_meal.setdefault(user_id, order)
         elif count_extras and original == EXTRA:
             if has_consent(body, "Extra meal credit", EXTRA_CONSENT):
                 extra_requests[number] = (user_id, choice)
@@ -387,9 +426,11 @@ def main():
     yard_caption = [] if args.garden or VISITORS_START.encode() in before else None
     # The optional issue form is installed on the trusted default branch at activation.
     active_form = args.readme.parent / ".github" / "ISSUE_TEMPLATE" / "extra-meal.yml"
+    payments = root / BISCUIT_LEDGER
+    biscuit_payments = biscuit_counts(json.loads(payments.read_bytes())) if payments.is_file() else None
     events = [] if args.garden else None
     block, next_free_at = build_community(issues, args.repository, extra_meals=active_form.is_file(), events=events,
-                                          guestbook=guestbook, yard_caption=yard_caption)
+                                          guestbook=guestbook, yard_caption=yard_caption, biscuit_payments=biscuit_payments)
     updated_readme = replace_block(before.decode("utf-8"), block)
     files = {}
     if args.garden:

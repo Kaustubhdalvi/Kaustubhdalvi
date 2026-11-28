@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Welcoming Committee</title><link rel="canonical" href="https://github.com/Kaustubhdalvi#the-welcoming-committee"></head>
-<body><p><a href="https://github.com/Kaustubhdalvi#the-welcoming-committee">Back to The Welcoming Committee</a> · <a href="feed-and-play.html#methods">Check the next free visit</a></p>
+<body><p><a href="https://github.com/Kaustubhdalvi#the-welcoming-committee">Back to The Welcoming Committee</a> · <a href="feed-and-play.html#methods">Buy the pups a biscuit</a> · <a href="feed-and-play.html?free_at=1">Check the next free visit</a></p>
 <script>
 const old = new URLSearchParams(location.search);
-if (location.hash === '#methods' || old.has('free_at') || old.get('visit') === '1') {
+if (location.hash === '#methods') {
   location.replace('feed-and-play.html#methods');
+} else if (old.has('free_at') || old.get('visit') === '1') {
+  location.replace('feed-and-play.html?free_at=1');
 } else {
   location.replace('https://github.com/Kaustubhdalvi#the-welcoming-committee');
 }

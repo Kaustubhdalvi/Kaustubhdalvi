@@ -26,9 +26,8 @@ figcaption p{margin:0}.motion{font:inherit;color:var(--muted);background:transpa
 .bowl p{margin:0;font-weight:620}.clock{display:block;font:.86rem/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
 .feed{color:var(--on-green);background:var(--green);border:0;border-radius:6px;padding:13px 23px;min-height:46px;font:690 1rem/1.3 var(--sans);cursor:pointer}.feed:hover{filter:brightness(1.08)}.feed:disabled{opacity:.62;cursor:wait}
 .note{margin:10px 0 0;color:var(--muted);font-size:.9rem}.extras{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.extras h2{margin:0;font:500 1.45rem/1.1 var(--serif);letter-spacing:-.025em}.extras>p{margin:5px 0 10px;color:var(--muted);font-size:.88rem}
-.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:7px}.methods details{border:1px solid var(--line);border-radius:5px;background:var(--panel);min-width:0}.methods summary{padding:9px 11px;cursor:pointer;font-size:.86rem;font-weight:650}.methods details p{font-size:.8rem;color:var(--muted);margin:0;padding:0 11px 10px}
 .skip{position:absolute;left:8px;top:-60px;background:var(--panel);padding:6px}.skip:focus{top:8px}
-@media(max-width:480px){.wrap{width:calc(100% - 28px)}.mast .wrap{padding-block:9px}.intro{font-size:.9rem}.canvas{min-height:88px}.bowl{gap:8px}.feed{padding:11px 17px}figcaption{padding:8px 11px;flex-wrap:wrap}.methods{grid-template-columns:1fr}.methods summary{padding-block:8px}}
+@media(max-width:480px){.wrap{width:calc(100% - 28px)}.mast .wrap{padding-block:9px}.intro{font-size:.9rem}.canvas{min-height:88px}.bowl{gap:8px}.feed{padding:11px 17px}figcaption{padding:8px 11px;flex-wrap:wrap}}
 @media(max-width:350px){.bowl{align-items:flex-start;flex-direction:column}.bowl .feed{align-self:stretch}}
 </style>
 <script src="yard-api.js" defer></script>
@@ -52,12 +51,8 @@ figcaption p{margin:0}.motion{font:inherit;color:var(--muted);background:transpa
 <button class="feed" type="button" id="feed" disabled aria-controls="extras">Feed &amp; Play</button></div>
 <p class="note" id="note" role="status" aria-live="polite" hidden></p>
 <section class="extras" id="extras" aria-labelledby="extras-title" hidden>
- <h2 id="extras-title">Extra bowls</h2><p>Payment methods are shown for review. This page accepts no payments.</p>
- <div class="methods">
-  <details><summary>PayPal</summary><p>The checkout link is pending.</p></details>
-  <details><summary>Crypto</summary><p>The wallet address and network are pending.</p></details>
-  <details><summary>QR code</summary><p>The payment QR code is pending.</p></details>
- </div>
+ <h2 id="extras-title">Buy the pups a biscuit</h2>
+ <p><a href="feed-and-play.html#methods">Visit the paid bowl for PayPal and UPI options</a>.</p>
 </section>
 <noscript><p class="note">Enable JavaScript to check the shared bowl and watch a feeding visit.</p></noscript>
 </main></body></html>
