@@ -3,101 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>Puzzle notebook · Kaustubh Dalvi</title>
-<style>
-:root{color-scheme:light;--paper:#f6f5ef;--ink:#18292a;--muted:#4d5e5d;--rule:#c7cebf;--dark:#152b2b;--accent:#20594e;--focus:#006ca6;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:"Avenir Next",Avenir,system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.52 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:inherit;text-underline-offset:.23em}button,summary,a{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-[hidden]{display:none!important}.shell{width:min(1050px,100% - 64px);margin-inline:auto}.skip{position:absolute;left:12px;top:-80px;background:white;padding:8px;z-index:4}.skip:focus{top:8px}.mast{border-bottom:1px solid var(--rule)}.mast .shell{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:15px}.author,.back{font-size:.82rem}.author{display:flex;align-items:center;gap:9px;font-weight:650;text-decoration:none}.back{color:var(--muted)}.mark{width:27px;height:27px;flex:none}
-header.intro{padding-block:clamp(30px,5vw,54px) clamp(24px,4vw,40px)}h1,h2{font-family:var(--serif);font-weight:500;margin:0;line-height:1.05;letter-spacing:-.052em}h1{font-size:clamp(42px,6.8vw,78px)}.intro p{margin:12px 0 0;color:var(--muted);font-size:clamp(15px,1.5vw,18px)}
-.layout{border-top:2px solid var(--dark);display:grid;grid-template-columns:minmax(155px,192px) minmax(0,1fr);gap:clamp(28px,4vw,60px);padding-top:26px;padding-bottom:60px}
-nav[aria-label="Challenges"]{align-self:start}nav ul{list-style:none;margin:0;padding:0}.navlink{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:13px 10px 13px 0;border-bottom:1px solid var(--rule);color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:560}.navlink:hover{text-decoration:underline}.navlink[aria-current]{color:#174f45;font-weight:720}.navlink[aria-current]::after{content:"→";color:#174f45;font-family:var(--mono)}
-article{scroll-margin-top:18px}article+article{margin-top:50px;border-top:1px solid var(--rule);padding-top:26px}.enhanced article+article{margin-top:0;border-top:0;padding-top:0}.domain{margin:0 0 7px;text-transform:uppercase;font:650 11px/1.4 var(--mono);letter-spacing:.12em;color:var(--accent)}
-h2{font-size:clamp(33px,4.6vw,56px)}h2:focus{outline:0}.figure{margin:19px 0 19px;background:#101926;border-radius:10px;overflow:hidden}.figure svg{width:100%;height:auto;display:block}.body-copy{margin:10px 0 12px;max-width:68ch}.question{font-weight:700;margin:14px 0 10px}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.choice{display:flex;align-items:center;gap:.65em;justify-content:flex-start;min-width:0;text-align:left;min-height:48px;padding:11px clamp(8px,1.7vw,17px);border:1px solid #aebbb1;background:#fffefa;border-radius:5px;cursor:pointer;font-weight:650}.choice::before{content:"";display:block;width:.8em;height:.8em;flex:none;border:1.5px solid #65786e;border-radius:50%}.choice:hover{border-color:var(--dark);background:#f0f4e9}.choice[aria-pressed="true"]{color:#fff;background:var(--dark);border-color:var(--dark)}.choice[aria-pressed="true"]::before{background:#e0eacd;border:3px solid #355451;outline:1px solid #d3e6d7}
-.feedback{margin:0}.feedback:not(:empty){margin:12px 0 0;border-left:3px solid var(--accent);padding:5px 12px;background:#edf3eb}.feedback.wrong{border-color:#975a2b;background:#f6efe3}.actions{margin:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}details>summary{cursor:pointer;font-size:.91rem;font-weight:650;padding:13px 3px}details[open]>summary{color:var(--accent)}details p{margin:0 0 14px;max-width:67ch}.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:.88rem}.foot a{color:var(--muted)}.next{font-weight:650}.math,code{font-family:var(--mono);font-size:.9em}.feeds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.feed{padding:10px 13px;background:#eeefe7;border-left:2px solid #768e7e;font-size:.9rem}.feed strong{display:block;margin-bottom:3px}.feed span{display:block}.runs{grid-template-columns:1fr}.runs .choice{align-items:flex-start}.runs .choice::before{margin-top:.35em}.run{white-space:nowrap}.samples{font-family:var(--mono);font-size:.76rem;line-height:1.65;font-weight:460}.samples span{display:block}.nojs{color:var(--muted);font-size:.86rem}
-@media(max-width:760px){.shell{width:min(700px,100% - 36px)}.layout{grid-template-columns:1fr;gap:22px;padding-top:0}.layout nav ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--rule)}.navlink{font-size:.82rem;display:block;text-align:center;border:0;padding:12px 2px}.navlink[aria-current]{box-shadow:inset 0 -3px #2d6156}.navlink[aria-current]::after{content:none}.intro p{max-width:48ch}}
-@media(max-width:480px){.shell{width:calc(100% - 28px)}.mast .shell{padding-block:11px}.layout{gap:19px}.choices{gap:5px}.choice{gap:6px;padding:9px 7px;font-size:.86rem}.feeds{grid-template-columns:1fr}.runs .choice{padding:10px}.figure{margin:15px 0}.foot{font-size:.82rem}.body-copy,.question{font-size:.95rem}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-.shell{width:min(800px,calc(100% - 40px))}
-.mast .shell{padding-block:10px}
-header.intro{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-block:23px 16px}
-h1{font-size:clamp(33px,5vw,47px)}
-.intro p{margin:0;font-size:.88rem}
-.layout{display:block;border:0;padding:0 0 36px}
-.layout nav ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.navlink{display:block;padding:10px 2px;text-align:center;font-size:.87rem;border:0}
-.navlink[aria-current]{box-shadow:inset 0 -2px var(--accent)}
-.navlink[aria-current]::after{content:none}
-.pages{padding-top:17px}
-h2{font-size:clamp(29px,4.2vw,41px)}
-.domain{font-size:.65rem;margin-bottom:3px}
-.figure{margin:12px 0;border-radius:7px}
-.figure svg{max-height:145px}
-.body-copy,.question{margin:10px 0}
-.choice{min-height:42px}
-.actions{margin:12px 0}
-details>summary{padding:9px 2px}
-.feedback:not(:empty){margin-top:8px}
-.lab{border-bottom:1px solid var(--rule);margin:-9px 0 13px;padding-bottom:1px}
-.lab>summary{color:var(--accent)}
-.instrument{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px 24px;background:#e9efe6;padding:14px;border-radius:5px;margin-bottom:12px}
-.instrument label{display:flex;justify-content:space-between;font-size:.88rem;font-weight:650}
-.instrument input{width:100%;margin:12px 0 4px;accent-color:#20594e}
-.quantum-reading{font-size:.8rem;font-variant-numeric:tabular-nums}
-.quantum-reading div{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
-.quantum-reading b,.instrument output{font-family:var(--mono)}
-.pair-track{height:7px;background:#aa6d40;overflow:hidden;border-radius:3px;display:block}
-#pair-fill{display:block;width:75%;height:100%;background:#256559}
-.terminal{border-radius:5px;background:#132824;color:#c9e0cf;margin-bottom:12px;padding:12px 16px;font: .81rem/1.55 var(--mono)}
-.terminal strong{color:#e1e9d1;font-weight:600}
-.terminal p{margin:6px 0 0;font:inherit;max-width:none;white-space:pre-wrap;overflow-wrap:anywhere}
-.js-control{display:none}
-.enhanced .js-control{display:block}
-.studies{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 14px}
-.study-link{display:inline-flex;align-items:center;min-height:36px;border:1px solid var(--rule);background:#fffefa;border-radius:4px;color:var(--muted);font-size:.8rem;padding:4px 12px;text-decoration:none}
-.study-link[aria-current]{background:var(--dark);border-color:var(--dark);color:#fff}
-.study-body{display:grid;grid-template-columns:minmax(175px,.75fr) minmax(190px,1fr);gap:clamp(18px,4vw,35px);align-items:center}
-.board-figure{margin:0;border-radius:7px;overflow:hidden;background:#18342f}
-.board-figure svg{display:block;width:100%;height:auto}
-.study h3{font:500 clamp(23px,3.2vw,30px)/1.12 var(--serif);letter-spacing:-.032em;margin:0}
-.study h3:focus{outline:0}
-.study .question{font-weight:500;color:var(--muted);font-size:.93rem}
-.study .choice{justify-content:center;font-family:var(--mono);font-size:.88rem}
-.study .choice::before{display:none}
-.study .actions{font-size:.91rem}
-.study .actions p{margin:0 0 8px}
-.study .actions ul{margin:0 0 9px;padding-left:20px}
-.study+.study{margin-top:24px}
-.enhanced .study+.study{margin-top:0}
-#chess .foot{justify-content:flex-end;margin-top:15px}
-@media(max-width:600px){
-  .shell{width:calc(100% - 28px)}
-  header.intro{display:block;padding-block:15px 12px}
-  .intro p{margin-top:4px;font-size:.8rem}
-  .pages{padding-top:13px}
-  .navlink{font-size:.78rem}
-  .instrument{grid-template-columns:1fr}
-  .study-body{grid-template-columns:minmax(0,1fr)}
-  .board-figure{width:min(74vw,290px)}
-  .study-body{gap:13px}
-  .study .actions{margin-bottom:0}
-}
-.replay{padding-bottom:10px}
-.replay-button{cursor:pointer;border:1px solid #aebbb1;border-radius:4px;background:#eaf0e7;padding:5px 10px;font-size:.8rem;font-weight:650}
-.move-caption{display:block;color:var(--muted);font: .75rem/1.4 var(--mono);margin-top:6px}
-</style>
+<meta name="color-scheme" content="light dark">
+<title>Can you crack it? · The Welcoming Committee</title>
+<meta name="description" content="Join Pip and Cocoa by the cottage for six interactive puzzles in astronomy, quantum computing, probability, data and chess.">
+<link rel="stylesheet" href="puzzles.css">
 </head>
 <body>
-<a class="skip" href="#notebook">Skip to challenges</a>
-<div class="mast"><div class="shell"><a class="author" href="https://github.com/Kaustubhdalvi"><svg class="mark" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x=".5" y=".5" width="27" height="27" rx="4" fill="#1b3935"/><g fill="#e5e9cc"><circle cx="8" cy="8" r="1.8"/><circle cx="8" cy="14" r="1.8"/><circle cx="8" cy="20" r="1.8"/><circle cx="14" cy="14" r="1.8"/><circle cx="20" cy="8" r="1.8"/><circle cx="20" cy="20" r="1.8"/></g></svg>Kaustubh Dalvi</a><a class="back" href="https://github.com/Kaustubhdalvi">GitHub profile ↗</a></div></div>
-<main class="shell"><header class="intro"><h1>Puzzle notebook</h1><p>Pick a problem. Test your intuition.</p></header>
-<div class="layout" id="notebook" tabindex="-1">
-<nav aria-label="Challenges"><ul>
-<li><a class="navlink" href="#transit">Transits</a></li><li><a class="navlink" href="#qubits">Qubits</a></li><li><a class="navlink" href="#coin">Coin race</a></li><li><a class="navlink" href="#weather">Weather</a></li>
-<li><a class="navlink" href="#chess">Chess</a></li>
-</ul></nav>
-<div class="pages"><noscript><p class="nojs">JavaScript enables feedback on each guess. Each worked solution also opens below.</p></noscript>
+<a class="skip" href="#notebook">Skip to the puzzles</a>
+<div class="mast"><div class="shell">
+  <a class="back" href="https://github.com/Kaustubhdalvi#the-welcoming-committee">← The Welcoming Committee</a>
+  <a class="mast-name" href="https://github.com/Kaustubhdalvi">Kaustubh Dalvi</a>
+</div></div>
+<main class="shell">
+  <header class="intro">
+    <div class="intro-copy">
+      <h1>Can you crack it?</h1>
+      <p>Pull up a seat by Cocoa’s cottage. Choose one of six puzzles, try your answer, then follow the reasoning.</p>
+    </div>
+    <picture class="intro-scene">
+      <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/Kaustubhdalvi/Kaustubhdalvi/main/assets/wave-mobile-still.svg?v=cocoa-cottage">
+      <img src="https://raw.githubusercontent.com/Kaustubhdalvi/Kaustubhdalvi/main/assets/wave-still.svg?v=cocoa-cottage" width="800" height="106" alt="">
+    </picture>
+  </header>
+  <div class="layout" id="notebook" tabindex="-1">
+    <nav class="challenge-nav" aria-label="Challenges">
+      <h2 class="nav-title">Choose a puzzle</h2>
+      <ul>
+        <li><a class="navlink" href="#transit">Star transits</a></li>
+        <li><a class="navlink" href="#qubits">Quantum pairs</a></li>
+        <li><a class="navlink" href="#coin">Coin tosses</a></li>
+        <li><a class="navlink" href="#weather">Weather data</a></li>
+        <li><a class="navlink" href="#chess">Chess endgames</a></li>
+      </ul>
+    </nav>
+    <div class="pages">
+      <noscript><p class="nojs">Open any puzzle’s solution to read the reasoning. Enable JavaScript to try answers and replay the chess moves.</p></noscript>
 <article id="transit" aria-labelledby="t-transit">
 <p class="domain">Astrophysics</p><h2 id="t-transit" tabindex="-1">A shadow across a star</h2>
 <div class="figure"><svg xmlns="http://www.w3.org/2000/svg" width="640" height="136" viewBox="0 0 640 136" role="img" aria-labelledby="transit-title transit-desc">
@@ -131,12 +71,13 @@ details>summary{padding:9px 2px}
 <circle cx="6" cy="0" r="6.3" fill="#101926" stroke="#fbe6c2" stroke-width="1.2"/>
 </g><path d="M319 23v90" stroke="#354252" stroke-width="1" stroke-dasharray="2 5"/><text x="155" y="55" fill="#f4eee1" font-size="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-weight="600" >8-day orbit</text><path d="M155 75h17m-17 -3v6m17 -6v6" fill="none" stroke="#e8a87e" stroke-width="1.6"/><text x="180" y="81" fill="#f8bc93" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="start" font-weight="600" >64 min</text><text x="155" y="104" fill="#b6c5d0" font-size="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-weight="500" >transit time</text><text x="470" y="55" fill="#f4eee1" font-size="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-weight="600" >27-day orbit</text><path d="M470 75h17m-17 -3v6m17 -6v6" fill="none" stroke="#e8a87e" stroke-width="1.6"/><text x="495" y="81" fill="#f8bc93" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="start" font-weight="600" >? min</text><text x="470" y="104" fill="#b6c5d0" font-size="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-weight="500" >transit time</text>
 </svg></div>
-<p class="body-copy">Two tiny planets cross the center of the same star on circular, edge-on orbits. One orbits every 8 days, the other every 27. The inner planet’s transit lasts 64 minutes. Treat each planet as a point and each crossing as a straight line at mid-transit speed.</p>
-<p class="question" id="q-transit">How long does the outer planet take to cross?</p>
+<p class="body-copy">Two tiny planets pass across the center of the same star. The inner planet takes <strong>8 days</strong> to orbit and <strong>64 minutes</strong> to cross the star. The outer planet takes <strong>27 days</strong> to orbit.</p>
+<p class="assumption">Assume circular, edge-on orbits. Treat each planet as a point crossing a straight line at its mid-transit speed.</p>
+<p class="question" id="q-transit">How long does the outer planet’s transit last?</p>
 <div class="choices" role="group" aria-labelledby="q-transit"><button type="button" class="choice" value="0" disabled>64 min</button><button type="button" class="choice" value="1" disabled>96 min</button><button type="button" class="choice" value="2" disabled>216 min</button></div>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>Show worked solution</summary><p><strong>96 minutes.</strong> Both shadows cross the same stellar diameter. Kepler’s third law gives orbital radius proportional to period to the power ⅔. Orbital speed is circumference divided by period, so transit time scales with the cube root of the period. Multiply 64 by the cube root of 27/8, or 3/2.</p></details>
-<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#qubits">Next · Qubits →</a></div></article>
+<details class="actions"><summary>See the reasoning</summary><p><strong>96 minutes.</strong> Both planets cross the same stellar diameter. By Kepler’s third law, orbital radius scales as period to the power ⅔. Speed is circumference divided by period, so the time to cross the star scales as the cube root of the period.</p><p>The outer planet takes <span class="math">∛(27/8) = 3/2</span> times as long. Multiply 64 minutes by 3/2 to get 96.</p></details>
+<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#qubits">Next · Quantum pairs →</a></div></article>
 
 <article id="qubits" aria-labelledby="t-qubits">
 <p class="domain">Quantum computing</p><h2 id="t-qubits" tabindex="-1">Two fair qubits</h2>
@@ -148,12 +89,16 @@ details>summary{padding:9px 2px}
 <path d="M13 23V13h10m594 0h10v10M13 113v10h10m594 0h10v-10" fill="none" stroke="#546270" stroke-width="1.1"/>
 <text x="32" y="65" fill="#f4eee1" font-size="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" text-anchor="start" font-weight="600" >Bell pair</text><text x="32" y="96" fill="#9cddce" font-size="27" font-family="Georgia, 'Times New Roman', serif" text-anchor="start" font-weight="600" >Φ⁺</text><path d="M137 47h9v57h-9m9 -28h11" fill="none" stroke="#709c9c" stroke-width="1.6"/><path d="M162 52H534m-372 48H534" fill="none" stroke="#8cbab7" stroke-width="2.3"/><text x="284" y="24" fill="#bceadf" font-size="18" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" text-anchor="middle" font-weight="600" >1 in 4 trials</text><rect x="263" y="34" width="42" height="36" rx="4" fill="#203b40" stroke="#a0daca" stroke-width="1.75" stroke-dasharray="4 2.2"/><text x="284" y="60" fill="#e1f4ed" font-size="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="600" >Z</text><rect x="363" y="35" width="42" height="34" rx="4" fill="#acdcca" stroke="#d2f1e6" stroke-width="1.4"/><text x="384" y="60" fill="#112b31" font-size="23" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="700" >H</text><rect x="363" y="83" width="42" height="34" rx="4" fill="#acdcca" stroke="#d2f1e6" stroke-width="1.4"/><text x="384" y="108" fill="#112b31" font-size="23" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="700" >H</text><text x="523" y="24" fill="#b6c5d0" font-size="18" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" text-anchor="middle" font-weight="600" >Measure</text><path d="M546 50h48m-48 4h48" fill="none" stroke="#77979e" stroke-width="1.25"/><rect x="498" y="35" width="52" height="34" rx="4" fill="#1a2938" stroke="#aac9cb" stroke-width="1.6"/><path d="M510 58c3 -16 23 -16 28 0m-14 0 10 -12" fill="none" stroke="#c7e7e1" stroke-linecap="round" stroke-width="2.4"/><circle cx="524" cy="58" r="2.4" fill="#c7e7e1"/><path d="M546 98h48m-48 4h48" fill="none" stroke="#77979e" stroke-width="1.25"/><rect x="498" y="83" width="52" height="34" rx="4" fill="#1a2938" stroke="#aac9cb" stroke-width="1.6"/><path d="M510 106c3 -16 23 -16 28 0m-14 0 10 -12" fill="none" stroke="#c7e7e1" stroke-linecap="round" stroke-width="2.4"/><circle cx="524" cy="106" r="2.4" fill="#c7e7e1"/>
 </svg></div>
-<p class="body-copy">Prepare the Bell pair <span class="math">(|00⟩ + |11⟩)/√2</span>. A phase flip (Z) hits the first qubit in a quarter of otherwise ideal trials. Apply a Hadamard (H) to each qubit and measure both in the computational basis. Each bit on its own is fair.</p>
+<p class="body-copy">Start with the Bell pair <span class="math">(|00⟩ + |11⟩)/√2</span>. Each bit on its own is fair. Your task is to predict what happens to the pair.</p>
+<ol class="conditions">
+  <li>In one quarter of trials, apply a phase flip (Z) to the first qubit. Assume ideal operations throughout.</li>
+  <li>Apply a Hadamard (H) to each qubit, then measure both in the computational basis.</li>
+</ol>
 <p class="question" id="q-qubits">How often do the two measurements match?</p>
 <div class="choices" role="group" aria-labelledby="q-qubits"><button type="button" class="choice" value="0" disabled>1/2</button><button type="button" class="choice" value="1" disabled>3/4</button><button type="button" class="choice" value="2" disabled>Always</button></div>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>Show worked solution</summary><p><strong>3/4 of the trials.</strong> With no flip, the two Hadamards restore the original Bell pair and the measured strings are 00 or 11. A Z flip turns the plus sign into a minus. The two Hadamards then produce <span class="math">(|01⟩ + |10⟩)/√2</span>. Every flipped trial yields opposite bits.</p></details>
-<details class="lab js-control"><summary>Change the phase-flip probability</summary>
+<details class="actions"><summary>See the reasoning</summary><p><strong>3/4 of the trials.</strong> In the three unflipped trials out of four, the two Hadamards restore the original Bell pair. Both possible outcomes, 00 and 11, match.</p><p>In the flipped trials, Z turns the plus sign into a minus. The Hadamards then produce <span class="math">(|01⟩ + |10⟩)/√2</span>. Every flipped trial yields opposite bits.</p></details>
+<details class="lab js-control"><summary>Experiment with the phase-flip rate</summary>
 <div class="instrument">
   <div><label for="phase-flip">Phase flip <output id="flip-value" for="phase-flip">25%</output></label>
     <input id="phase-flip" type="range" min="0" max="100" value="25" step="1" aria-describedby="marginal-reading"></div>
@@ -164,10 +109,10 @@ details>summary{padding:9px 2px}
   </div>
 </div></details>
 
-<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#coin">Next · Coin race →</a></div></article>
+<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#coin">Next · Coin tosses →</a></div></article>
 
 <article id="coin" aria-labelledby="t-coin">
-<p class="domain">Mathematics</p><h2 id="t-coin" tabindex="-1">Race to three tosses</h2>
+<p class="domain">Probability</p><h2 id="t-coin" tabindex="-1">Race to three tosses</h2>
 <div class="figure"><svg xmlns="http://www.w3.org/2000/svg" width="640" height="136" viewBox="0 0 640 136" role="img" aria-labelledby="coin-title coin-desc">
 <title id="coin-title">Race between two three-flip patterns</title>
 <desc id="coin-desc">Read the marked coins from left to right. The pattern heads, heads, tails races against heads, tails, heads.</desc>
@@ -218,15 +163,16 @@ details>summary{padding:9px 2px}
 <path d="M-17 13q5 6 11 7m12 0q6 -1 11 -7" stroke="#563d30" opacity=".5" stroke-width="1.2" fill="none"/>
 </g><path d="M320 24v19m0 46v22" stroke="#506173" stroke-width="1" stroke-dasharray="2 4"/><text x="320" y="75" fill="#b6c5d0" font-size="26" font-family="Georgia, 'Times New Roman', serif" text-anchor="middle" font-weight="400" font-style="italic">vs</text>
 </svg></div>
-<p class="body-copy">Toss a fair coin independently until <b>HHT</b> or <b>HTH</b> first appears in three consecutive tosses. Each pattern has probability 1/8 in a fixed three-toss window.</p>
+<p class="body-copy">One side is waiting for <strong>HHT</strong>. The other is waiting for <strong>HTH</strong>. Toss a fair coin independently until one of those sequences appears in three consecutive tosses.</p>
+<p class="assumption">H means heads and T means tails. Each sequence has a 1-in-8 chance in any fixed window of three tosses.</p>
 <p class="question" id="q-coin">What is the chance that HHT appears first?</p>
 <div class="choices" role="group" aria-labelledby="q-coin"><button type="button" class="choice" value="0" disabled>1/3</button><button type="button" class="choice" value="1" disabled>1/2</button><button type="button" class="choice" value="2" disabled>2/3</button></div>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>Show worked solution</summary><p><strong>2/3.</strong> Start at the first H. If the next toss is H, the next T seals an HHT win. If the next two tosses are TH, HTH wins. If they are TT, you are back to waiting for the first H. So one round yields an HHT win with probability 1/2, an HTH win with 1/4, and a restart with 1/4. Conditioning on a decisive round gives (1/2)/(3/4) = 2/3.</p></details>
-<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#weather">Next · Weather →</a></div></article>
+<details class="actions"><summary>See the reasoning</summary><p><strong>2/3.</strong> Start at the first H. If the next toss is H, the next T seals an HHT win. If the next two tosses are TH, HTH wins. If they are TT, you are back to waiting for the first H.</p><p>One round yields an HHT win with probability 1/2, an HTH win with 1/4, and a restart with 1/4. Conditioning on a decisive round gives (1/2)/(3/4) = 2/3.</p></details>
+<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#weather">Next · Weather data →</a></div></article>
 
 <article id="weather" aria-labelledby="t-weather">
-<p class="domain">Coding challenge</p><h2 id="t-weather" tabindex="-1">Which run would you ship?</h2>
+<p class="domain">Data verification</p><h2 id="t-weather" tabindex="-1">Which run would you ship?</h2>
 <div class="figure"><svg xmlns="http://www.w3.org/2000/svg" width="640" height="136" viewBox="0 0 640 136" role="img" aria-labelledby="weather-title weather-desc">
   <title id="weather-title">Two data feeds, two clocks</title>
   <desc id="weather-desc">The local feed records 05:28 and 05:30 on January 7 at UTC+05:30. The UTC feed records 23:58 and 00:00 across January 6 and 7. The two strips feed into a single merge.</desc>
@@ -270,7 +216,12 @@ details>summary{padding:9px 2px}
     <use href="#weather-time-arrow" transform="translate(112 65)" stroke="#83c6bb"/>
   </g>
 </svg></div>
-<p class="body-copy">Two fictional weather feeds overlap at midnight. Convert to UTC, expand N/S to NORTH/SOUTH, and merge identical reports for one station and instant. Reject conflicting readings for that pair. Keep simultaneous readings from different stations and sort by instant, then station. Times have minute precision.</p>
+<p class="body-copy">Two weather stations send readings across midnight. Three programs merge the feeds. They agree on the total, but only one preserves the observations.</p>
+<ol class="conditions">
+  <li>Convert each timestamp to UTC at minute precision. Expand N and S to NORTH and SOUTH.</li>
+  <li>For the same station and instant, merge identical readings and reject conflicting ones.</li>
+  <li>Keep both stations when they report at the same instant. Sort by time, then by station.</li>
+</ol>
 <div class="feeds"><div class="feed"><strong>January 7 · UTC+05:30</strong><span>05:28 · N · 4 °C</span><span>05:30 · S · 7 °C</span></div><div class="feed"><strong>January 6–7 · UTC</strong><span>Jan 6, 23:58 · NORTH · 4 °C</span><span>Jan 7, 00:00 · NORTH · 5 °C</span></div></div>
 <p class="question" id="q-weather">All three runs return three rows totaling 16 °C. Which ordered UTC output would you ship?</p>
 <div class="choices runs" role="group" aria-labelledby="q-weather">
@@ -278,22 +229,22 @@ details>summary{padding:9px 2px}
 <button type="button" class="choice" value="1" disabled><span class="run">Run B</span><span class="samples"><span>Jan 6, 23:58 · NORTH 4°</span><span>Jan 7, 00:00 · NORTH 5°, SOUTH 7°</span></span></button>
 <button type="button" class="choice" value="2" disabled><span class="run">Run C</span><span class="samples"><span>Jan 6, 23:58 · NORTH 4°</span><span>Jan 7, 00:00 · NORTH 7°, SOUTH 5°</span></span></button></div>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>Show worked solution</summary><p><strong>Ship B.</strong> Subtract 5 hours and 30 minutes from the local timestamps. The first local reading moves to January 6 at 23:58 UTC and matches the UTC feed exactly. At midnight NORTH reports 5 °C and SOUTH reports 7 °C. A shifts the earlier date a day forward. C gives each station the other station’s midnight reading.</p></details>
-<details id="fixture-runner" class="lab js-control"><summary>Run the three candidates against the fixture</summary>
-<div class="terminal"><strong>weather / fixture check</strong><p id="terminal-output" aria-live="polite" aria-atomic="true"></p></div></details>
+<details class="actions"><summary>See the reasoning</summary><p><strong>Ship B.</strong> Subtract 5 hours and 30 minutes from the local timestamps. The first local reading moves to January 6 at 23:58 UTC and matches the UTC feed exactly. At midnight NORTH reports 5 °C and SOUTH reports 7 °C. A shifts the earlier date a day forward. C gives each station the other station’s midnight reading.</p></details>
+<details id="fixture-runner" class="lab js-control"><summary>Run all three outputs through the verifier</summary>
+<div class="terminal"><strong>Weather merge · verifier output</strong><p id="terminal-output" aria-live="polite" aria-atomic="true"></p></div></details>
 
-<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/station_merge.py">Inspect the verifier</a><a class="next" href="#chess">Next · Chess →</a></div></article>
-<article id="chess" aria-labelledby="t-chess"><p class="domain">Chess endgames</p><h2 id="t-chess" tabindex="-1">Two mating studies</h2>
+<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/station_merge.py">Inspect the verifier</a><a class="next" href="#chess">Next · Chess endgames →</a></div></article>
+<article id="chess" aria-labelledby="t-chess"><p class="domain">Chess endgames</p><h2 id="t-chess" tabindex="-1">Find the checkmate</h2>
 <div class="studies" role="group" aria-label="Select a position"><a class="study-link" href="#chess">Mate in one</a><a class="study-link" href="#chess-2">Mate in two</a></div>
 <section class="study" data-exercise="rook" data-route="chess" aria-labelledby="study-rook">
 <div class="study-body"><figure class="board-figure"><svg viewBox="0 0 266 268" role="img" aria-labelledby="board-title-rook board-desc-rook">
 <title id="board-title-rook">Close the h-file chessboard</title>
 <desc class="board-desc" id="board-desc-rook">White to move. Black king h8. White king f7. White rook b3. White pieces are ivory. The a1 square is at the bottom left.</desc>
-<defs><g id="rook-K"><path d="M14 2h2v3h3v2h-3v3h-2V7h-3V5h3z" stroke-linejoin="round"/><path d="M8 11q1-3 4-2l3 2 3-2q3-1 4 2l-3 6 1 5H10l1-5z"/><path d="M8 22h14l1 3H7z"/><path d="M11 17h8" fill="none"/></g><g id="rook-R"><path d="M7 5h4v3h2V5h4v3h2V5h4v7l-3 2 .8 7H9.2l.8-7-3-2z"/><path d="M8 21h14l1 4H7z"/><path d="M10 13h10" fill="none"/></g></defs><rect width="266" height="268" fill="#193630"/>
-<defs><pattern id="tiles-rook" x="18" y="8" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#e7e6d1"/><path d="M30 0h30v30H30zM0 30h30v30H0z" fill="#81a090"/></pattern></defs>
+<defs><g id="rook-K"><path d="M14 2h2v3h3v2h-3v3h-2V7h-3V5h3z" stroke-linejoin="round"/><path d="M8 11q1-3 4-2l3 2 3-2q3-1 4 2l-3 6 1 5H10l1-5z"/><path d="M8 22h14l1 3H7z"/><path d="M11 17h8" fill="none"/></g><g id="rook-R"><path d="M7 5h4v3h2V5h4v3h2V5h4v7l-3 2 .8 7H9.2l.8-7-3-2z"/><path d="M8 21h14l1 4H7z"/><path d="M10 13h10" fill="none"/></g></defs><rect width="266" height="268" fill="#142333"/>
+<defs><pattern id="tiles-rook" x="18" y="8" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#deebf1"/><path d="M30 0h30v30H30zM0 30h30v30H0z" fill="#7295a8"/></pattern></defs>
 <rect x="18" y="8" width="240" height="240" fill="url(#tiles-rook)"/>
-<rect class="landing" width="26" height="26" rx="1" fill="none" stroke="#7c481e" stroke-width="2.3" visibility="hidden"/>
-<g fill="#d7e5d9" font-family="Menlo,Consolas,monospace" font-size="9" text-anchor="middle">
+<rect class="landing" width="26" height="26" rx="1" fill="none" stroke="#794019" stroke-width="2.3" visibility="hidden"/>
+<g fill="#d9eaf2" font-family="Menlo,Consolas,monospace" font-size="9" text-anchor="middle">
 <text x="33" y="260">a</text>
 <text x="63" y="260">b</text>
 <text x="93" y="260">c</text>
@@ -311,26 +262,28 @@ details>summary{padding:9px 2px}
 <text x="9" y="207">2</text>
 <text x="9" y="237">1</text>
 </g>
-<use class="piece" href="#rook-K" data-start="h8" data-label="Black king" transform="translate(228 8)" fill="#18312f" stroke="#f1dec2" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-<use class="piece" href="#rook-K" data-start="f7" data-label="White king" transform="translate(168 38)" fill="#fff9e6" stroke="#21342f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-<use class="piece" href="#rook-R" data-start="b3" data-label="White rook" transform="translate(48 158)" fill="#fff9e6" stroke="#21342f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<use class="piece" href="#rook-K" data-start="h8" data-label="Black king" transform="translate(228 8)" fill="#142333" stroke="#f1dec2" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<use class="piece" href="#rook-K" data-start="f7" data-label="White king" transform="translate(168 38)" fill="#fff9e6" stroke="#162d3d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<use class="piece" href="#rook-R" data-start="b3" data-label="White rook" transform="translate(48 158)" fill="#fff9e6" stroke="#162d3d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></figure>
 <div><h3 id="study-rook" tabindex="-1">Close the h-file</h3>
 <p class="question" id="q-rook">White to move. Which rook move delivers checkmate?</p>
 <div class="choices" role="group" aria-labelledby="q-rook"><button type="button" class="choice" value="0" disabled>Rb8</button><button type="button" class="choice" value="1" disabled>Rh3</button><button type="button" class="choice" value="2" disabled>Ra3</button></div>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>Show the mating line</summary><p><strong>1. Rh3#.</strong> The rook checks along the h-file. The white king covers g8 and g7, so Black has no escape.</p>
+<details class="actions"><summary>See the mating line</summary><p><strong>1. Rh3#.</strong> The rook checks along the h-file. The white king covers g8 and g7, so Black has no escape.</p>
 <div class="replay js-control"><button type="button" class="replay-button">Play the next move</button>
-<span class="move-caption" role="status" aria-live="polite">Start · White to move</span></div></details></div></div></section>
+<span class="move-caption" role="status" aria-live="polite">Start · White to move</span></div></details></div></div>
+<div class="foot"><a class="next" href="#chess-2">Next · Mate in two →</a></div>
+</section>
 <section class="study" data-exercise="quiet" data-route="chess-2" id="chess-2" aria-labelledby="study-quiet">
 <div class="study-body"><figure class="board-figure"><svg viewBox="0 0 266 268" role="img" aria-labelledby="board-title-quiet board-desc-quiet">
 <title id="board-title-quiet">The quiet step chessboard</title>
 <desc class="board-desc" id="board-desc-quiet">White to move. Black king a8. White king c6. White rook d6. White knight c4. White pieces are ivory. The a1 square is at the bottom left.</desc>
-<defs><g id="quiet-K"><path d="M14 2h2v3h3v2h-3v3h-2V7h-3V5h3z" stroke-linejoin="round"/><path d="M8 11q1-3 4-2l3 2 3-2q3-1 4 2l-3 6 1 5H10l1-5z"/><path d="M8 22h14l1 3H7z"/><path d="M11 17h8" fill="none"/></g><g id="quiet-N"><path d="m9 21 1-3 5-4-4 1-3 2-3-3 5-6 4-3 1-3 3 3 3 1c3 4 3 9 1 15z"/><path d="M8 21h14l1 4H7z"/><path d="m16 8-2 1m6-2c1 4 1 7-1 10" fill="none"/></g><g id="quiet-R"><path d="M7 5h4v3h2V5h4v3h2V5h4v7l-3 2 .8 7H9.2l.8-7-3-2z"/><path d="M8 21h14l1 4H7z"/><path d="M10 13h10" fill="none"/></g></defs><rect width="266" height="268" fill="#193630"/>
-<defs><pattern id="tiles-quiet" x="18" y="8" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#e7e6d1"/><path d="M30 0h30v30H30zM0 30h30v30H0z" fill="#81a090"/></pattern></defs>
+<defs><g id="quiet-K"><path d="M14 2h2v3h3v2h-3v3h-2V7h-3V5h3z" stroke-linejoin="round"/><path d="M8 11q1-3 4-2l3 2 3-2q3-1 4 2l-3 6 1 5H10l1-5z"/><path d="M8 22h14l1 3H7z"/><path d="M11 17h8" fill="none"/></g><g id="quiet-N"><path d="m9 21 1-3 5-4-4 1-3 2-3-3 5-6 4-3 1-3 3 3 3 1c3 4 3 9 1 15z"/><path d="M8 21h14l1 4H7z"/><path d="m16 8-2 1m6-2c1 4 1 7-1 10" fill="none"/></g><g id="quiet-R"><path d="M7 5h4v3h2V5h4v3h2V5h4v7l-3 2 .8 7H9.2l.8-7-3-2z"/><path d="M8 21h14l1 4H7z"/><path d="M10 13h10" fill="none"/></g></defs><rect width="266" height="268" fill="#142333"/>
+<defs><pattern id="tiles-quiet" x="18" y="8" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#deebf1"/><path d="M30 0h30v30H30zM0 30h30v30H0z" fill="#7295a8"/></pattern></defs>
 <rect x="18" y="8" width="240" height="240" fill="url(#tiles-quiet)"/>
-<rect class="landing" width="26" height="26" rx="1" fill="none" stroke="#7c481e" stroke-width="2.3" visibility="hidden"/>
-<g fill="#d7e5d9" font-family="Menlo,Consolas,monospace" font-size="9" text-anchor="middle">
+<rect class="landing" width="26" height="26" rx="1" fill="none" stroke="#794019" stroke-width="2.3" visibility="hidden"/>
+<g fill="#d9eaf2" font-family="Menlo,Consolas,monospace" font-size="9" text-anchor="middle">
 <text x="33" y="260">a</text>
 <text x="63" y="260">b</text>
 <text x="93" y="260">c</text>
@@ -348,19 +301,21 @@ details>summary{padding:9px 2px}
 <text x="9" y="207">2</text>
 <text x="9" y="237">1</text>
 </g>
-<use class="piece" href="#quiet-K" data-start="a8" data-label="Black king" transform="translate(18 8)" fill="#18312f" stroke="#f1dec2" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-<use class="piece" href="#quiet-K" data-start="c6" data-label="White king" transform="translate(78 68)" fill="#fff9e6" stroke="#21342f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-<use class="piece" href="#quiet-R" data-start="d6" data-label="White rook" transform="translate(108 68)" fill="#fff9e6" stroke="#21342f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-<use class="piece" href="#quiet-N" data-start="c4" data-label="White knight" transform="translate(78 128)" fill="#fff9e6" stroke="#21342f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<use class="piece" href="#quiet-K" data-start="a8" data-label="Black king" transform="translate(18 8)" fill="#142333" stroke="#f1dec2" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<use class="piece" href="#quiet-K" data-start="c6" data-label="White king" transform="translate(78 68)" fill="#fff9e6" stroke="#162d3d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<use class="piece" href="#quiet-R" data-start="d6" data-label="White rook" transform="translate(108 68)" fill="#fff9e6" stroke="#162d3d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<use class="piece" href="#quiet-N" data-start="c4" data-label="White knight" transform="translate(78 128)" fill="#fff9e6" stroke="#162d3d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></figure>
 <div><h3 id="study-quiet" tabindex="-1">The quiet step</h3>
 <p class="question" id="q-quiet">White to move. Which first move forces checkmate on White’s next turn?</p>
 <div class="choices" role="group" aria-labelledby="q-quiet"><button type="button" class="choice" value="0" disabled>Rd8</button><button type="button" class="choice" value="1" disabled>Nb6</button><button type="button" class="choice" value="2" disabled>Kb6</button></div>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>Show the mating line</summary><p><strong>1. Kb6! Kb8 2. Rd8#.</strong> White’s king takes away a7 and b7, leaving Black just one legal reply, Kb8. The rook then controls the eighth rank while the king covers a7, b7 and c7.</p>
+<details class="actions"><summary>See the mating line</summary><p><strong>1. Kb6! Kb8 2. Rd8#.</strong> White’s king takes away a7 and b7, leaving Black just one legal reply, Kb8. The rook then controls the eighth rank while the king covers a7, b7 and c7.</p>
 <div class="replay js-control"><button type="button" class="replay-button">Play the next move</button>
-<span class="move-caption" role="status" aria-live="polite">Start · White to move</span></div></details></div></div></section>
-<div class="foot"><a class="next" href="#transit">Back to transits ↑</a></div></article>
+<span class="move-caption" role="status" aria-live="polite">Start · White to move</span></div></details></div></div>
+<div class="foot"><a class="next" href="#transit">Back to star transits ↑</a></div>
+</section>
+</article>
 </div></div></main>
 <script>
 (() => {
@@ -390,7 +345,7 @@ details>summary{padding:9px 2px}
       }
     }
     if (focus) {
-      const heading = studyLink
+      const heading = (studyLink || route === 'chess-2')
         ? studies.find(study => study.dataset.route === route).querySelector('h3')
         : document.getElementById('t-' + panelId);
       heading.focus({preventScroll:true});
