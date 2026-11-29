@@ -20,8 +20,8 @@ import warnings
 from urllib.parse import quote
 from urllib.request import urlopen
 
-from bowl_stamp_art import EDITIONS, render_stamp
-from community import BISCUIT_LEDGER, NAME, biscuit_claim, biscuit_counts
+from bowl_stamp_art import EDITIONS, render_golden_stamp, render_stamp
+from community import BISCUIT_LEDGER, BOWL_PRODUCT, NAME, biscuit_claim, biscuit_counts
 
 
 REPOSITORY = "Kaustubhdalvi/Kaustubhdalvi"
@@ -36,7 +36,7 @@ query VerifyClaim($number:Int!) {
     issue(number:$number) {
       id number title body lastEditedAt
       editor { ... on User { id } }
-      author { __typename ... on User { id login } }
+      author { __typename ... on User { id login databaseId } }
       transfers:timelineItems(first:1,itemTypes:[TRANSFERRED_EVENT]) { totalCount }
       timelineItems(first:1,itemTypes:[RENAMED_TITLE_EVENT]) { nodes { ... on RenamedTitleEvent { previousTitle } } }
     }
@@ -162,18 +162,12 @@ def read_content(path, ref):
     return base64.b64decode(response["content"])
 
 
-def stamp_files(claim, login, tip):
-    number, _, holder_id, edition = claim
-    holder = "@" + login
-    serial = f"YARD-STAMP-{number}"
-    jpeg = read_content(f"docs/stamps/{edition}.jpg", tip)
-    front, back = render_stamp(edition, holder, serial, jpeg)
-    record = {"format": "yard.stamp.v1", "serial": serial, "edition": edition, "holder": holder,
-              "holderId": holder_id, "issuer": "@Kaustubhdalvi", "claim": number,
-              "issuedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-              "artSHA256": hashlib.sha256(jpeg).hexdigest(), "svgSHA256": hashlib.sha256(front).hexdigest(),
-              "backSHA256": hashlib.sha256(back).hexdigest()}
-    stem = f"docs/stamps/issued/{number}"
+def new_stamp_files(stem, record, jpeg, faces, tip):
+    front, back = faces
+    issued = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    record.update(issuer="@Kaustubhdalvi", issuedAt=issued,
+                  artSHA256=hashlib.sha256(jpeg).hexdigest(), svgSHA256=hashlib.sha256(front).hexdigest(),
+                  backSHA256=hashlib.sha256(back).hexdigest())
     files = {stem + ".json": json.dumps(record, indent=2) + "\n",
              stem + ".svg": front.decode("utf-8"), stem + "-back.svg": back.decode("utf-8")}
     for path in files:
@@ -183,6 +177,58 @@ def stamp_files(claim, login, tip):
             continue
         raise ValueError(f"An issued file already exists at {path}. Restore the matching ledger before confirming.")
     return files
+
+
+def stamp_files(claim, login, tip):
+    number, _, holder_id, edition = claim
+    holder = "@" + login
+    serial = f"YARD-STAMP-{number}"
+    record = {"format": "yard.stamp.v1", "serial": serial, "edition": edition, "holder": holder,
+              "holderId": holder_id, "claim": number}
+    jpeg = read_content(f"docs/stamps/{edition}.jpg", tip)
+    return new_stamp_files(f"docs/stamps/issued/{number}", record, jpeg, render_stamp(edition, holder, serial, jpeg), tip)
+
+
+def golden_receipt(receipt):
+    return len(receipt) == 5 and receipt[3] == BOWL_PRODUCT and Decimal(receipt[4]) > 20
+
+
+def numeric_account(uid, login, node_id):
+    if uid is None:
+        # Tie any REST fallback back to the immutable author of the authenticated issue.
+        user = api(f"users/{quote(login, safe='')}")
+        if user.get("node_id") != node_id:
+            raise ValueError("GitHub could not match the stamp holder to the original claim.")
+        uid = user.get("id")
+    if type(uid) is not int or not 0 < uid <= 9007199254740991:
+        raise ValueError("GitHub did not return a valid numeric account ID for the stamp holder.")
+    return uid
+
+
+def golden_files(uid, login, node_id, receipts, tip):
+    stem = f"docs/stamps/golden/{uid}"
+    identity = {"format": "yard.golden-stamp.v1", "serial": f"YARD-GOLD-{uid}",
+                "edition": "golden-bowl", "holderId": uid}
+    try:
+        record = json.loads(read_content(stem + ".json", tip))
+    except FileNotFoundError:
+        holder = "@" + login
+        jpeg = read_content("docs/stamps/golden-bowl.jpg", tip)
+        return new_stamp_files(stem, {**identity, "holder": holder}, jpeg,
+                               render_golden_stamp(holder, identity["serial"], jpeg), tip)
+    # A GitHub username can change; the original signed-in account keeps its printed edition.
+    if (not isinstance(record, dict) or any(record.get(k) != v for k, v in identity.items())
+            or type(record.get("holderId")) is not int
+            or not isinstance(record.get("holder"), str) or not re.fullmatch(r"@" + NAME.pattern, record["holder"])
+            or record.get("issuer") != "@Kaustubhdalvi"
+            or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("artSHA256", "")))
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(record.get("issuedAt", "")))
+            or not any(row[2] == node_id and golden_receipt(row) for row in receipts.values())):
+        raise ValueError("The existing Golden Bowl does not match this account's confirmed ledger history.")
+    for suffix, field in ((".svg", "svgSHA256"), ("-back.svg", "backSHA256")):
+        if hashlib.sha256(read_content(stem + suffix, tip)).hexdigest() != record.get(field):
+            raise ValueError("The issued Golden Bowl artwork does not match its record.")
+    return {}
 
 
 def publish_credit(branch, tip, files, message):
@@ -203,12 +249,13 @@ def verified_claim(number):
     if (not claim or not NAME.fullmatch(issue["author"].get("login") or "")
             or (issue["lastEditedAt"] and (issue.get("editor") or {}).get("id") != claim[2])):
         raise ValueError("This issue must be an opted-in payment claim created or edited by the visitor.")
-    return claim, issue["author"]["login"], issue["lastEditedAt"], repository["defaultBranchRef"]["name"]
+    author = issue["author"]
+    return claim, author["login"], issue["lastEditedAt"], repository["defaultBranchRef"]["name"], author.get("databaseId")
 
 
 def confirm(number, provider, key_path):
     snapshot = verified_claim(number)
-    claim, login, _, branch = snapshot
+    claim, login, _, branch, uid = snapshot
     stamp = len(claim) == 4
     custom = len(claim) == 5
     product = EDITIONS[claim[3]] if stamp else ("custom bowl" if custom else "biscuit")
@@ -228,33 +275,47 @@ def confirm(number, provider, key_path):
                 reference = getpass.getpass("Merchant transaction ID (UPI: bank UTR/RRN), hidden: ")
             fingerprint = receipt_fingerprint(key, provider, reference)
         existing = ledger["receipts"].get(fingerprint)
-        if existing == list(claim):
+        already_credited = existing is not None
+        if already_credited and existing != list(claim) and not (custom and existing[:4] == list(claim[:4])):
+            raise ValueError(f"This payment was already credited to issue #{existing[0]}.")
+        golden = golden_receipt(existing if already_credited else claim)
+        if already_credited and not golden:
             print(f"This payment was already credited for issue #{number}.")
             if stamp:
                 print(f"{STAMP_PAGE}?claim={number}")
             return
-        if existing is not None:
-            raise ValueError(f"This payment was already credited to issue #{existing[0]}.")
         if stamp and any(credited[0] == number for credited in counts):
             raise ValueError("This stamp claim is already fulfilled. Open a separate claim for each purchase.")
-        if not verified:
+        if not already_credited and not verified:
             verify_settlement(provider, usd, custom=custom)
             verified = True
         if verified_claim(number) != snapshot:
             raise ValueError("The claim changed during confirmation. Recheck the visitor, design and payment before retrying.")
         files = stamp_files(claim, login, tip) if stamp else {}
-        ledger["key_tag"] = tag
-        ledger["receipts"][fingerprint] = list(claim)
-        files[BISCUIT_LEDGER] = json.dumps(ledger, sort_keys=True, indent=2) + "\n"
+        if golden:
+            uid = numeric_account(uid, login, claim[2])
+            files = golden_files(uid, login, claim[2], ledger["receipts"], tip)
+        if not already_credited:
+            ledger["key_tag"] = tag
+            ledger["receipts"][fingerprint] = list(claim)
+            files[BISCUIT_LEDGER] = json.dumps(ledger, sort_keys=True, indent=2) + "\n"
         try:
-            publish_credit(branch, tip, files, f"Credit confirmed {product} payment for issue #{number}")
+            if files:
+                message = ("Issue Golden Bowl for an existing credit" if already_credited
+                           else f"Credit confirmed {product} payment for issue #{number}")
+                publish_credit(branch, tip, files, message)
         except FileExistsError:
             if attempt < 2:
                 continue
             raise
-        print(f"Recorded {points} leaderboard point{'s' if stamp else ''} for issue #{number}.")
+        if already_credited:
+            print(f"This payment was already credited for issue #{number}.")
+        else:
+            print(f"Recorded {points} leaderboard point{'s' if stamp else ''} for issue #{number}.")
         if stamp:
             print(f"{STAMP_PAGE}?claim={number}")
+        if golden:
+            print(f"{STAMP_PAGE}?gold={uid}")
         return
 
 

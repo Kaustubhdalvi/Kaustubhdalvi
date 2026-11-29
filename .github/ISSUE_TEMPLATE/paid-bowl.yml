@@ -9,6 +9,8 @@ body:
 
         Return to your original checkout tab to pay. If you [reopen the paid bowl](https://kaustubhdalvi.github.io/Kaustubhdalvi/feed-and-play.html#checkout), enter the USD amount from this claim again. After Kaustubh verifies the payment, your GitHub username earns one point.
 
+        Your first single, confirmed custom bowl **over USD 20.00** also earns your account an exclusive **Golden Bowl** stamp. It carries your GitHub username and its own serial. Later bowls each earn one point.
+
         Keep receipts and transaction details private. If you already paid without a note, email the issue number and reference to **kaustubhdalvi.20@gmail.com**.
   - type: input
     id: amount
@@ -23,5 +25,5 @@ body:
     attributes:
       label: Leaderboard credit
       options:
-        - label: Credit my GitHub username on the public leaderboard for this payment.
+        - label: Credit my GitHub username on the public leaderboard and issue my Golden Bowl publicly if this payment qualifies.
           required: true

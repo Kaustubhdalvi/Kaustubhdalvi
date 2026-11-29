@@ -9,11 +9,13 @@
     ['last-light', 'Last Light']
   ]);
   const digestFormat = /^[0-9a-f]{64}$/;
+  const handleFormat = /^@[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
   const get = id => document.getElementById(id);
   let request = 0;
   let shown;
 
   class MissingFile extends Error {}
+  class MissingAccount extends Error {}
   class InvalidStamp extends Error {}
 
   async function published(path, read) {
@@ -33,25 +35,52 @@
     throw failures.find(error => error instanceof InvalidStamp) || new Error('Repository unavailable');
   }
 
-  function parseClaim(query) {
-    const match = /^(?:YARD-STAMP-|#)?([1-9]\d{0,15})$/i.exec(query.trim());
-    return match && Number.isSafeInteger(Number(match[1])) ? Number(match[1]) : null;
+  function stampTarget(query, goldOnly) {
+    const match = /^(YARD-STAMP-|YARD-GOLD-|#)?([1-9]\d{0,15})$/i.exec(query.trim());
+    if (!match) return null;
+    const number = Number(match[2]);
+    const prefix = match[1]?.toUpperCase();
+    if (!Number.isSafeInteger(number) || (goldOnly && prefix && prefix !== 'YARD-GOLD-')) return null;
+    const golden = goldOnly || prefix === 'YARD-GOLD-';
+    return {
+      number, golden,
+      serial: (golden ? 'YARD-GOLD-' : 'YARD-STAMP-') + number,
+      base: (golden ? 'stamps/golden/' : 'stamps/issued/') + number,
+      query: (golden ? 'gold=' : 'claim=') + number
+    };
   }
 
-  async function readRecord(response, number) {
+  async function goldenForHandle(handle) {
+    const response = await fetch('https://api.github.com/users/' + encodeURIComponent(handle.slice(1)), { cache: 'no-cache' });
+    if (response.status === 404) throw new MissingAccount();
+    if (!response.ok) throw new Error('GitHub account lookup unavailable');
+    const account = await response.json();
+    if (!Number.isSafeInteger(account?.id) || account.id < 1) throw new Error('Invalid GitHub account response');
+    const target = stampTarget(String(account.id), true);
+    target.currentLogin = typeof account.login === 'string' && handleFormat.test('@' + account.login) ? account.login : handle.slice(1);
+    return target;
+  }
+
+  async function readRecord(response, target) {
     let record;
     try {
       record = await response.json();
     } catch {
       throw new InvalidStamp();
     }
-    if (record?.format !== 'yard.stamp.v1' || record.claim !== number || record.serial !== 'YARD-STAMP-' + number ||
-        !editions.has(record.edition) || record.issuer !== '@Kaustubhdalvi' ||
-        typeof record.holder !== 'string' || !/^@[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(record.holder) ||
-        typeof record.holderId !== 'string' || !record.holderId || record.holderId.length > 256 || /\s/.test(record.holderId) ||
+    if (!record || record.serial !== target.serial || record.issuer !== '@Kaustubhdalvi' ||
+        typeof record.holder !== 'string' || !handleFormat.test(record.holder) ||
         typeof record.issuedAt !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(record.issuedAt) ||
         !Number.isFinite(Date.parse(record.issuedAt)) ||
         ![record.artSHA256, record.svgSHA256, record.backSHA256].every(hash => typeof hash === 'string' && digestFormat.test(hash))) {
+      throw new InvalidStamp();
+    }
+    if (target.golden) {
+      if (record.format !== 'yard.golden-stamp.v1' || record.edition !== 'golden-bowl' || record.holderId !== target.number) {
+        throw new InvalidStamp();
+      }
+    } else if (record.format !== 'yard.stamp.v1' || !editions.has(record.edition) || record.claim !== target.number ||
+        typeof record.holderId !== 'string' || !record.holderId || record.holderId.length > 256 || /\s/.test(record.holderId)) {
       throw new InvalidStamp();
     }
     return record;
@@ -96,10 +125,12 @@
     get('flip').textContent = back ? 'See front' : 'See reverse';
   }
 
-  function show(record, base, images) {
-    const title = editions.get(record.edition);
-    const permalink = site + 'bowl-stamp.html?claim=' + record.claim;
-    shown = { record, title, permalink, base };
+  function show(record, target, images) {
+    const title = target.golden ? 'Cocoa’s Golden Bowl' : editions.get(record.edition);
+    const permalink = site + 'bowl-stamp.html?' + target.query;
+    // A renamed account keeps its original numeric serial and printed name.
+    const holderProfile = 'https://github.com/' + (target.currentLogin || record.holder.slice(1));
+    shown = { record, title, permalink, base: target.base, holderProfile };
     for (const [index, face] of ['front', 'back'].entries()) {
       shown[face] = URL.createObjectURL(images[index]);
       const img = get(face + '-art');
@@ -109,14 +140,15 @@
       download.href = shown[face];
       download.download = record.serial + '-' + face + '.svg';
     }
-    for (const field of ['holder', 'issuer']) {
-      get(field).href = 'https://github.com/' + record[field].slice(1);
-      get(field).textContent = record[field];
-    }
+    get('holder').href = holderProfile;
+    get('holder').textContent = record.holder;
+    get('issuer').href = 'https://github.com/' + record.issuer.slice(1);
+    get('issuer').textContent = record.issuer;
     get('stamp-title').textContent = title;
     get('serial').textContent = record.serial;
-    get('serial').href = 'https://github.com/' + repo + '/issues/' + record.claim;
-    get('registry-link').href = 'https://github.com/' + repo + '/blob/main/docs/' + base + '.json';
+    get('serial').href = target.golden ? permalink : 'https://github.com/' + repo + '/issues/' + record.claim;
+    get('serial').title = target.golden ? 'Open the official stamp link' : 'Open the public GitHub claim';
+    get('registry-link').href = 'https://github.com/' + repo + '/blob/main/docs/' + target.base + '.json';
     get('issued-at').dateTime = record.issuedAt;
     get('issued-at').textContent = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(record.issuedAt));
     turn(false);
@@ -124,31 +156,38 @@
     get('status').textContent = 'Verified. Both sides match the published stamp record.';
   }
 
-  async function lookup(query) {
+  async function lookup(query, goldOnly) {
     reset();
     const current = request;
-    const number = parseClaim(query);
-    if (!number) {
-      get('status').textContent = 'Enter a complete serial such as YARD-STAMP-123, or a claim number such as 123.';
+    const value = query.trim();
+    const handle = value.startsWith('@') && handleFormat.test(value) ? value : null;
+    let target = stampTarget(value, goldOnly);
+    if (!handle && !target) {
+      get('status').textContent = 'Enter a stamp serial, a numeric stamp claim, or a GitHub @username.';
       return;
     }
-    const base = 'stamps/issued/' + number;
-    get('status').textContent = 'Checking the issue record and both sides of the stamp…';
+    get('status').textContent = handle ? 'Checking the GitHub account…' : 'Checking the registry and both sides of the stamp…';
     try {
       if (!window.crypto?.subtle) throw new Error('Web Crypto unavailable');
-      const record = await published(base + '.json', response => readRecord(response, number));
+      if (handle) target = await goldenForHandle(handle);
+      if (current !== request) return;
+      const base = target.base;
+      const record = await published(base + '.json', response => readRecord(response, target));
       if (current !== request) return;
       const images = await Promise.all([checkedImage(base + '.svg', record.svgSHA256), checkedImage(base + '-back.svg', record.backSHA256)]);
       if (current !== request) return;
-      show(record, base, images);
+      show(record, target, images);
       const canonical = new URL(location.href);
-      canonical.search = new URLSearchParams({ claim: String(number) });
+      canonical.search = target.query;
       canonical.hash = '';
       history.replaceState(null, '', canonical);
     } catch (error) {
       if (current !== request) return;
-      if (error instanceof MissingFile) {
-        get('status').textContent = 'No stamp has been issued for claim #' + number + ' yet.';
+      if (error instanceof MissingAccount) {
+        get('status').textContent = 'That GitHub username could not be found. You can also use the serial printed on your stamp.';
+      } else if (error instanceof MissingFile) {
+        get('status').textContent = target.golden ? 'No Golden Bowl has been issued for this GitHub account yet.' :
+          'No stamp has been issued for claim #' + target.number + ' yet.';
       } else if (error instanceof InvalidStamp) {
         get('status').textContent = 'Stamp not verified. The public record or its artwork did not pass verification.';
       } else {
@@ -158,11 +197,11 @@
   }
 
   function snippet(card) {
-    const { record, title, base, permalink } = card;
+    const { record, title, base, permalink, holderProfile } = card;
     return [
       '<a href="' + permalink + '"><img src="' + site + base + '.svg" width="220" alt="' + title + ', issued to ' + record.holder + '."></a>',
       '',
-      'Issued to [' + record.holder + '](https://github.com/' + record.holder.slice(1) + ') · From [' + record.issuer +
+      'Issued to [' + record.holder + '](' + holderProfile + ') · From [' + record.issuer +
         '](https://github.com/' + record.issuer.slice(1) + ') · [' + record.serial + '](' + permalink + ')',
       '', '<details>', '<summary>Turn the stamp over</summary>', '',
       '<a href="' + permalink + '"><img src="' + site + base + '-back.svg" width="220" alt="Reverse of ' + title + ', ' + record.serial + '."></a>',
@@ -193,9 +232,15 @@
   get('flip').addEventListener('click', () => turn(get('stamp-back').hidden));
   get('copy-readme').addEventListener('click', () => copy(true));
   get('copy-link').addEventListener('click', () => copy(false));
-  const query = new URLSearchParams(location.search).get('claim');
-  if (query !== null) {
-    get('claim').value = query;
-    lookup(query);
+  const params = new URLSearchParams(location.search);
+  const identifiers = ['gold', 'claim', 'lookup'].filter(name => params.has(name));
+  const goldOnly = identifiers[0] === 'gold';
+  const query = identifiers.length ? params.get(identifiers[0]) : null;
+  if (identifiers.length > 1) {
+    get('status').textContent = 'Enter one stamp serial, GitHub username or claim number at a time.';
+  } else if (query !== null) {
+    // Keep the account-based lookup when a visitor resubmits the form.
+    get('claim').value = goldOnly && /^[1-9]\d*$/.test(query) ? 'YARD-GOLD-' + query : query;
+    lookup(query, goldOnly);
   }
 })();

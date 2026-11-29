@@ -28,6 +28,7 @@ BISCUIT = "Claim a biscuit point"
 BOWL = "Claim a custom bowl"
 BOWL_PRODUCT = "custom-bowl"
 BISCUIT_CONSENT = "- [x] Credit my GitHub username on the public leaderboard for this payment."
+BOWL_CONSENT = "- [x] Credit my GitHub username on the public leaderboard and issue my Golden Bowl publicly if this payment qualifies."
 STAMP = "Claim a yard stamp"
 STAMP_CONSENT = "- [x] Issue this stamp to my GitHub username and credit five points on the public leaderboard for this payment."
 BISCUIT_LEDGER = ".github/biscuit-payments.json"
@@ -232,7 +233,7 @@ def biscuit_claim(issue, *, for_leaderboard=False):
     identity = (issue["number"], issue["id"], author["id"])
     if title == BISCUIT and has_consent(body, "Leaderboard credit", BISCUIT_CONSENT):
         return identity
-    if title == BOWL and has_consent(body, "Leaderboard credit", BISCUIT_CONSENT):
+    if title == BOWL and has_consent(body, "Leaderboard credit", BOWL_CONSENT, BISCUIT_CONSENT):
         if for_leaderboard:
             return (*identity, BOWL_PRODUCT)
         amount = bowl_amount(form_field(body, "Bowl amount (USD)"))

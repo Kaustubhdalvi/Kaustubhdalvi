@@ -107,9 +107,9 @@
       .method + .method { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
     }
   </style>
-  <link rel="stylesheet" href="./bowl-shop.css?v=22650e08110b">
+  <link rel="stylesheet" href="./bowl-shop.css?v=5586137df883">
   <script defer src="./biscuit-rates.js?v=2536022ad565"></script>
-  <script defer src="./bowl-shop.js?v=01645d3a9d2c"></script>
+  <script defer src="./bowl-shop.js?v=28517c90a37f"></script>
 </head>
 <body>
   <main id="methods">
@@ -134,22 +134,28 @@
               <div class="stamp-stage" id="first-biscuit-preview">
                 <div class="stamp-face stamp-front"><img src="./stamps/first-biscuit.jpg" alt="A spaniel carries a biscuit above its bowl in a golden engraving." width="400" height="500" decoding="async"></div>
               </div>
-              <h3 id="first-biscuit-name">First Biscuit</h3>
+              <div class="stamp-caption">
+                <h3 id="first-biscuit-name">First Biscuit</h3>
+                <button type="button" id="gallery-flip" class="stamp-flip" aria-label="Flip First Biscuit stamp" aria-controls="first-biscuit-preview" aria-pressed="false" hidden><span>Flip</span></button>
+              </div>
             </article>
             <article class="stamp-item" data-stamp="bowl-for-two" aria-labelledby="bowl-for-two-name" hidden>
               <div class="stamp-stage" id="bowl-for-two-preview">
                 <div class="stamp-face stamp-front"><img src="./stamps/bowl-for-two.jpg" alt="Two puppies share a bowl beneath leafy branches in teal ink." width="400" height="500" decoding="async"></div>
               </div>
-              <h3 id="bowl-for-two-name">A Bowl for Two</h3>
+              <div class="stamp-caption">
+                <h3 id="bowl-for-two-name">A Bowl for Two</h3>
+              </div>
             </article>
             <article class="stamp-item" data-stamp="last-light" aria-labelledby="last-light-name" hidden>
               <div class="stamp-stage" id="last-light-preview">
                 <div class="stamp-face stamp-front"><img src="./stamps/last-light.jpg" alt="A puppy watches the stars beside a warmly lit cottage." width="400" height="500" decoding="async"></div>
               </div>
-              <h3 id="last-light-name">Last Light</h3>
+              <div class="stamp-caption">
+                <h3 id="last-light-name">Last Light</h3>
+              </div>
             </article>
           </div>
-          <button type="button" id="gallery-flip" class="stamp-flip" aria-controls="first-biscuit-preview" aria-pressed="false" hidden>Flip stamp</button>
         </div>
         <form id="stamp-picker" action="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new" method="get">
           <input type="hidden" name="template" value="paid-stamp.yml">
@@ -178,6 +184,22 @@
           <noscript><p class="note">Continue to GitHub to open a claim for your chosen design.</p></noscript>
         </form>
       </div>
+      <article id="members-edition" class="member-edition" aria-labelledby="golden-bowl-name">
+        <div class="member-print">
+          <div class="stamp-stage" id="golden-bowl-preview">
+            <div class="stamp-face stamp-front"><img src="./stamps/golden-bowl.jpg" width="560" height="700" loading="lazy" decoding="async" alt="Cocoa peers into a golden bowl on a cottage doorstep lit by a hanging lantern."></div>
+          </div>
+        </div>
+        <div class="member-copy">
+          <p class="member-label">Members’ edition</p>
+          <div class="stamp-caption">
+            <h3 id="golden-bowl-name">Cocoa’s Golden Bowl</h3>
+            <button id="golden-flip" type="button" class="stamp-flip" aria-label="Flip Cocoa’s Golden Bowl stamp" aria-controls="golden-bowl-preview" aria-pressed="false" hidden><span>Flip</span></button>
+          </div>
+          <p class="member-terms">One confirmed custom bowl payment <strong>over US$20</strong> with a GitHub claim earns this stamp. It’s issued once per member, with a serial you can verify.</p>
+          <a id="member-bowl" class="member-link" href="./feed-and-play.html#checkout">Visit the custom bowl <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
       <template id="stamp-back-template">
         <div class="stamp-face stamp-back" aria-hidden="true" inert>
           <div class="stamp-paper">
@@ -211,6 +233,7 @@
         <a id="payment-claim" class="claim-link" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-bowl.yml" target="_blank" rel="noopener">Open a bowl claim ↗</a>
         <p id="claim-instructions">For <strong>1 leaderboard point</strong> per confirmed bowl, open a public claim for your chosen amount and add its number to your payment note, for example <strong>Bowl #123</strong>.</p>
       </div>
+      <p id="member-eligibility" class="note" hidden>With a GitHub claim, this bowl qualifies for Cocoa’s Golden Bowl after payment confirmation. One stamp per member.</p>
       <div class="method-grid">
         <div class="method">
           <h3>PayPal</h3>

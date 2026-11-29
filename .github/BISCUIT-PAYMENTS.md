@@ -4,7 +4,7 @@ Each settled payment earns credit after you match it to an opted-in GitHub claim
 
 | Claim | Price | On confirmation |
 | --- | --- | --- |
-| Claim a custom bowl | The chosen USD amount or its quoted INR equivalent | One leaderboard point per confirmed payment |
+| Claim a custom bowl | The chosen USD amount or its quoted INR equivalent | One point per confirmed payment. The account’s first single custom bowl over USD 20.00 also earns the Golden Bowl |
 | Claim a biscuit point | USD 1.00 or its quoted INR equivalent | One leaderboard point |
 | Claim a yard stamp | USD 5.00 or its quoted INR equivalent | The selected personal stamp and five leaderboard points |
 
@@ -24,6 +24,10 @@ Each settled payment earns credit after you match it to an opted-in GitHub claim
 5. A stamp confirmation publishes both sides of the personalized stamp, its verification record and the ledger credit in one commit. Share the public link printed for the buyer, such as [the stamp for claim #123](https://kaustubhdalvi.github.io/Kaustubhdalvi/bowl-stamp.html?claim=123). GitHub Actions refreshes the profile leaderboard after the ledger changes. One stamp claim covers one payment. A second purchase needs its own claim.
 
 Each settled transaction has one keyed fingerprint across all three claim types. If a confirmation is interrupted, rerun it with the same reference. A completed confirmation returns its existing result. The payment ledger records the fingerprint and public GitHub claim identity, plus the edition for a stamp or the confirmed USD amount for a custom bowl.
+
+For the Golden Bowl, use the single, confirmed USD amount from the custom bowl claim. USD 20.01 qualifies. USD 20.00, accumulated smaller bowls and the $5 shop stamps do not. The normal confirmation publishes the Golden Bowl and its one-point receipt together. Send the member the printed link ending in `?gold=` and their numeric GitHub account ID. Repeat qualifying bowls each earn one point and return that same collectible. Its public faces and verification record carry the GitHub identity and serial. The payment amount stays off the stamp.
+
+For an older qualifying receipt confirmed before this edition existed, rerun the same confirmation with its original merchant reference. The issuer can add the missing stamp using the recorded amount without adding another point.
 
 ### Move to another computer
 

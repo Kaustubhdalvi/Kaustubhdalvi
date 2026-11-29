@@ -11,16 +11,19 @@ EDITIONS = {
     "last-light": "Last Light",
 }
 ISSUER = "@Kaustubhdalvi"
+GOLDEN_TITLE = "Cocoa’s Golden Bowl"
 # The stock and ink echo each miniature's engraving.
 PALETTES = {
     "first-biscuit": ("#f6ead3", "#5d3826", "#9d6942"),
     "bowl-for-two": ("#eaf0e2", "#204c49", "#54817b"),
     "last-light": ("#f0eadf", "#343249", "#776275"),
+    "golden-bowl": ("#1b2a38", "#f7e3ac", "#d2b36e"),
 }
 NOTES = {
     "first-biscuit": ("For the first biscuit of the day", "and the friend who brought it."),
     "bowl-for-two": ("There’s room for two at the bowl.", "Thank you for making room."),
     "last-light": ("One last bowl by the cottage light.", "Thank you for stopping by."),
+    "golden-bowl": ("There’s a light on by Cocoa’s door.", "Thank you for filling the bowl."),
 }
 
 
@@ -56,11 +59,23 @@ def handle(y, value):
 def render_stamp(edition, holder, serial, jpeg):
     """Return front and reverse SVG bytes derived from one confirmed public award."""
     title = EDITIONS[edition]
+    if not re.fullmatch(r"YARD-STAMP-[1-9][0-9]{0,15}", serial):
+        raise ValueError("Invalid stamp serial.")
+    return _render_faces(edition, title, holder, serial, jpeg)
+
+
+def render_golden_stamp(holder, serial, jpeg):
+    """Personalize the members’ edition with its holder's permanent account serial."""
+    match = re.fullmatch(r"YARD-GOLD-([1-9][0-9]{0,15})", serial)
+    if not match or int(match[1]) > 2**53 - 1:
+        raise ValueError("Invalid Golden Bowl serial.")
+    return _render_faces("golden-bowl", GOLDEN_TITLE, holder, serial, jpeg)
+
+
+def _render_faces(edition, title, holder, serial, jpeg):
     stock, ink, tint = PALETTES[edition]
     if not re.fullmatch(r"@[A-Za-z0-9][A-Za-z0-9_-]{0,99}", holder):
         raise ValueError("Invalid stamp collector.")
-    if not re.fullmatch(r"YARD-STAMP-[1-9][0-9]{0,15}", serial):
-        raise ValueError("Invalid stamp serial.")
     if not jpeg.startswith(b"\xff\xd8\xff"):
         raise ValueError("The stamp illustration must be a JPEG.")
     image = base64.b64encode(jpeg).decode("ascii")
@@ -78,7 +93,9 @@ def render_stamp(edition, holder, serial, jpeg):
                 f'<rect x="21" y="21" width="318" height="494" fill="none" stroke="{tint}" stroke-width=".5"/>'
                 f'<g fill="{ink}">{content}{imprint}</g></svg>\n').encode("utf-8")
 
-    front = (label(180, 42, "THE WELCOMING COMMITTEE")
+    members = edition == "golden-bowl"
+    imprint_label = "YARD POST · MEMBERS’ EDITION" if members else "THE WELCOMING COMMITTEE"
+    front = (label(180, 42, imprint_label)
              + f'<image x="41" y="52" width="278" height="347.5" preserveAspectRatio="xMidYMid slice" '
                f'xlink:href="data:image/jpeg;base64,{image}"/>'
              + f'<rect x="41" y="52" width="278" height="347.5" fill="none" stroke="{ink}" stroke-width="1.5"/>'
@@ -94,6 +111,6 @@ def render_stamp(edition, holder, serial, jpeg):
             + lettering(180, 265, note1, 17, style='font-style="italic"')
             + lettering(180, 288, note2, 17, style='font-style="italic"')
             + f'<path d="M96 312H264" stroke="{tint}" stroke-width="1"/>'
-            + label(180, 348, "COLLECTED BY") + handle(376, holder)
+            + label(180, 348, "ISSUED TO MEMBER" if members else "COLLECTED BY") + handle(376, holder)
             + label(180, 420, "FROM THE YARD") + handle(448, ISSUER))
     return face("front", front), face("reverse", back)

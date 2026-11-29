@@ -33,6 +33,7 @@
 
   function renderCheckout() {
     const dollars = chosenStamp ? '5.00' : customAmount;
+    get('member-eligibility').hidden = Boolean(chosenStamp) || !customAmount || Number(customAmount) <= 20;
     const number = claimNumber;
     const hasNumber = /^[1-9][0-9]{0,9}$/.test(number);
     const mayPay = chosenStamp ? verifiedClaim : Boolean(customAmount) && (hasNumber || !number);
@@ -235,25 +236,29 @@
     }
   }
 
+  function prepareFaces(card) {
+    const front = card.querySelector('.stamp-front');
+    const back = get('stamp-back-template').content.firstElementChild.cloneNode(true);
+    front.after(back);
+    return { card, front, back };
+  }
+
+  function showSide(preview, control, reversed) {
+    preview.card.classList.toggle('is-flipped', reversed);
+    control.setAttribute('aria-pressed', String(reversed));
+    preview.front.inert = reversed;
+    preview.front.setAttribute('aria-hidden', String(reversed));
+    preview.back.inert = !reversed;
+    preview.back.setAttribute('aria-hidden', String(!reversed));
+  }
+
   function prepareGallery() {
     const cards = Array.from(get('stamp-previews').querySelectorAll('.stamp-item'));
     const editions = Array.from(picker.querySelectorAll('input[name="stamp"]'), radio => {
       const card = cards.find(article => article.dataset.stamp === radio.dataset.stamp);
-      const front = card.querySelector('.stamp-front');
-      const back = get('stamp-back-template').content.firstElementChild.cloneNode(true);
-      front.after(back);
-      return { radio, card, front, back };
+      return { radio, ...prepareFaces(card) };
     });
     let preview;
-
-    function showSide(reversed) {
-      preview.card.classList.toggle('is-flipped', reversed);
-      flip.setAttribute('aria-pressed', String(reversed));
-      preview.front.inert = reversed;
-      preview.front.setAttribute('aria-hidden', String(reversed));
-      preview.back.inert = !reversed;
-      preview.back.setAttribute('aria-hidden', String(!reversed));
-    }
 
     function showPreview(edition) {
       preview = edition;
@@ -263,8 +268,10 @@
         entry.card.hidden = !selected;
         entry.card.inert = !selected;
       }
+      edition.card.querySelector('.stamp-caption').append(flip);
+      flip.setAttribute('aria-label', 'Flip ' + edition.radio.value + ' stamp');
       flip.setAttribute('aria-controls', edition.card.querySelector('.stamp-stage').id);
-      showSide(false);
+      showSide(edition, flip, false);
     }
 
     for (const edition of editions) {
@@ -273,7 +280,7 @@
       });
     }
     flip.hidden = false;
-    flip.addEventListener('click', () => showSide(flip.getAttribute('aria-pressed') === 'false'));
+    flip.addEventListener('click', () => showSide(preview, flip, flip.getAttribute('aria-pressed') === 'false'));
     picker.addEventListener('submit', event => {
       event.preventDefault();
       const selected = editions.find(edition => edition.radio.checked);
@@ -315,6 +322,12 @@
   if (params.has('bowl')) bowlInput.value = params.get('bowl');
   customAmount = normalizedUsd(bowlInput.value);
   if (customAmount) bowlInput.value = customAmount;
+  const goldenFaces = prepareFaces(get('members-edition'));
+  const goldenFlip = get('golden-flip');
+  goldenFlip.hidden = false;
+  goldenFlip.addEventListener('click', () => {
+    showSide(goldenFaces, goldenFlip, goldenFlip.getAttribute('aria-pressed') === 'false');
+  });
   const initialStamp = prepareGallery();
   choose(params.has('bowl') ? null : (initialStamp || null), false);
 
@@ -338,8 +351,8 @@
   });
   document.querySelectorAll('.method-claim').forEach(row => { row.hidden = false; });
   get('choose-biscuit').addEventListener('click', () => choose(null));
-  document.querySelectorAll('[data-biscuit]').forEach(link => {
-    link.href = checkoutUrl(null).href;
+  document.querySelectorAll('[data-biscuit], #member-bowl').forEach(link => {
+    if (link.hasAttribute('data-biscuit')) link.href = checkoutUrl(null).href;
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
