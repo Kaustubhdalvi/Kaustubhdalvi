@@ -37,6 +37,13 @@
         <li><a class="navlink" data-route="chess" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">5</span><span class="trail-label">Mate in one</span><span class="trail-state">Locked</span></a></li>
         <li><a class="navlink" data-route="chess-2" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">6</span><span class="trail-label">Mate in two</span><span class="trail-state">Locked</span></a></li>
       </ol>
+      <div class="postcard-teaser">
+        <img src="postcards/send-off-stamp.jpg" width="48" height="48" alt="">
+        <div><strong>The Little Send-Off</strong>
+          <p id="postcard-hint">Solve all six puzzles to turn over Cocoa’s postcard.</p>
+          <a id="postcard-shortcut" href="#postcard" hidden>Open your postcard</a>
+        </div>
+      </div>
     </nav>
     <div class="pages">
       <p id="route-note" class="route-note" role="status" hidden></p>
@@ -351,7 +358,28 @@
 <details hidden class="actions"><summary>See the mating line</summary><p><strong>1. Kb6! Kb8 2. Rd8#.</strong> White’s king takes away a7 and b7, leaving Black just one legal reply, Kb8. The rook then controls the eighth rank while the king covers a7, b7 and c7.</p>
 <div class="replay js-control"><button type="button" class="replay-button">Play the next move</button>
 <span class="move-caption" role="status" aria-live="polite">Start · White to move</span></div></details></div></div>
-<p class="trail-finish" hidden><strong>Trail complete!</strong> You solved all six puzzles. Revisit any stop to explore its reasoning.</p>
+<section class="trail-finish" id="postcard" aria-labelledby="postcard-title" hidden>
+  <h3 id="postcard-title" tabindex="-1">The Little Send-Off</h3>
+  <p class="postcard-message">Six puzzles solved. Cocoa saved this one for you.</p>
+  <div class="postcard-stage" id="postcard-stage">
+    <div class="postcard-paper">
+      <div class="postcard-face">
+        <img data-src="postcards/send-off-front.jpg" width="1600" height="800" alt="I cracked the trail. Six of six puzzles solved. Cocoa watches a paper boat drift away from the cottage.">
+        <a class="postcard-signature front-signature" href="https://github.com/Kaustubhdalvi" aria-label="@Kaustubhdalvi on GitHub"></a>
+      </div>
+      <div class="postcard-face postcard-reverse" aria-hidden="true" inert>
+        <img data-src="postcards/send-off-back.jpg" width="1600" height="800" alt="Dear puzzler, from the first star to the final checkmate, you made it. Cocoa saved this little boat for you. From the yard.">
+        <a class="postcard-signature back-signature" href="https://github.com/Kaustubhdalvi" aria-label="Signed by @Kaustubhdalvi on GitHub"></a>
+      </div>
+    </div>
+  </div>
+  <div class="postcard-tools">
+    <button type="button" id="postcard-flip" aria-controls="postcard-stage" aria-pressed="false">Flip postcard</button>
+    <span id="postcard-side" role="status">Front</span>
+  </div>
+  <p class="claim-note" id="claim-note">Submit the public GitHub issue to claim one signed postcard for your account. It includes your handle and answer submission. Your postcard link will appear in the issue.</p>
+  <div class="postcard-links"><a id="claim-postcard" aria-describedby="claim-note">Claim on GitHub</a><a href="postcard.html#lookup">Find my issued postcard</a></div>
+</section>
 <div class="foot" hidden><a href="https://github.com/Kaustubhdalvi#the-welcoming-committee">Return to the yard</a><a class="next" href="#transit">Revisit star transits</a></div>
 </section>
 </article>
@@ -380,7 +408,8 @@
       submit: exercise.querySelector('.submit-answer'),
       feedback: exercise.querySelector('.feedback'),
       reasoning: exercise.querySelector('.actions'),
-      lastAnswer: null
+      lastAnswer: null,
+      acceptedAnswer: null
     };
   });
   const progressKey = 'committee-puzzle-trail-v1';
@@ -401,6 +430,40 @@
   }
   let solved = savedProgress();
   let active = 0;
+  const reward = document.getElementById('postcard');
+  const claim = document.getElementById('claim-postcard');
+  const flip = document.getElementById('postcard-flip');
+  const stage = document.getElementById('postcard-stage');
+  function flipPostcard() {
+    const back = stage.classList.toggle('is-reversed');
+    stage.querySelectorAll('.postcard-face').forEach((face, index) => {
+      const hidden = index !== Number(back);
+      face.inert = hidden;
+      face.setAttribute('aria-hidden', String(hidden));
+    });
+    flip.setAttribute('aria-pressed', String(back));
+    document.getElementById('postcard-side').textContent = back ? 'Back' : 'Front';
+  }
+  flip.addEventListener('click', flipPostcard);
+  stage.addEventListener('click', event => {
+    if (!event.target.closest('a')) flipPostcard();
+  });
+
+  function revealPostcard() {
+    reward.hidden = false;
+    document.getElementById('postcard-hint').hidden = true;
+    document.getElementById('postcard-shortcut').hidden = false;
+    for (const image of stage.querySelectorAll('img[data-src]')) image.src = image.dataset.src;
+    const request = new URL('https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new');
+    request.searchParams.set('title', '[Postcard] The Little Send-Off');
+    // Older trail saves record the solved prefix and restore each accepted choice from its answer key.
+    const answers = steps.map(step => step.acceptedAnswer ?? step.response.correct);
+    request.searchParams.set('body', [
+      'I completed the six puzzles and would like The Little Send-Off issued to my GitHub account.',
+      '', '<!--', 'Trail answers: ' + answers.join(','), '-->'
+    ].join('\n'));
+    claim.setAttribute('href', request.href);
+  }
 
   function showFeedback(step, answer) {
     const correct = answer === step.response.correct;
@@ -410,7 +473,10 @@
   function restoreAnswer(step, index) {
     const saved = readSaved(attemptKey(step));
     let answer = null;
-    if (index < solved) answer = step.response.correct;
+    if (index < solved) {
+      answer = step.response.correct;
+      step.acceptedAnswer = answer;
+    }
     else if (index === solved && step.choices.some(choice => choice.value === saved)) answer = Number(saved);
     if (answer === null) return;
     step.lastAnswer = answer;
@@ -443,23 +509,29 @@
       const lab = step.exercise.querySelector('.lab');
       if (lab) lab.hidden = step.reasoning.hidden;
     });
-    document.querySelector('.trail-finish').hidden = solved !== steps.length;
+    if (solved === steps.length && reward.hidden) revealPostcard();
+    else if (solved === steps.length - 1) document.getElementById('postcard-hint').textContent = 'One checkmate left to open Cocoa’s postcard.';
   }
   function openRoute(moveFocus) {
     const route = location.hash.slice(1);
-    const requested = steps.findIndex(step => step.route === route);
+    const wantsPostcard = route === 'postcard';
+    const requested = wantsPostcard ? steps.length - 1 : steps.findIndex(step => step.route === route);
     const next = Math.min(solved, steps.length - 1);
-    const blocked = requested > solved;
+    const blocked = wantsPostcard ? solved < steps.length : requested > solved;
     active = requested < 0 || blocked ? next : requested;
     const step = steps[active];
     note.hidden = !blocked;
-    note.textContent = blocked ? steps[requested].name + ' opens after ' + steps[requested - 1].name + '. Your current puzzle is ' + step.name + '.' : '';
+    const condition = wantsPostcard ? 'The postcard opens after the final checkmate.' : (blocked ? steps[requested].name + ' opens after ' + steps[requested - 1].name + '.' : '');
+    note.textContent = blocked ? condition + ' Your current puzzle is ' + step.name + '.' : '';
     if (blocked) history.replaceState(null, '', '#' + step.route);
     const panel = step.exercise.closest('article');
     for (const item of panels) item.hidden = item !== panel;
     for (const study of studies) study.hidden = study !== step.exercise;
     updateTrail();
-    if (moveFocus) {
+    if (wantsPostcard && !blocked) {
+      document.getElementById('postcard-title').focus({preventScroll:true});
+      reward.scrollIntoView({block:'start'});
+    } else if (moveFocus) {
       const heading = step.exercise.querySelector('h3, h2');
       heading.focus({preventScroll:true});
       (blocked ? note : panel).scrollIntoView({block:'start'});
@@ -484,9 +556,10 @@
       note.hidden = true;
       showFeedback(step, answer);
       if (answer === step.response.correct && index === solved) {
+        step.acceptedAnswer = answer;
         solved = Math.max(solved + 1, savedProgress());
         save(progressKey, solved);
-        step.feedback.textContent += steps[index + 1] ? ' Next puzzle unlocked: ' + steps[index + 1].name + '.' : ' All six puzzles solved!';
+        step.feedback.textContent += steps[index + 1] ? ' Next puzzle unlocked: ' + steps[index + 1].name + '.' : ' All six puzzles solved! Your postcard is ready below.';
       } else if (index === solved) {
         save(attemptKey(step), answer);
       }

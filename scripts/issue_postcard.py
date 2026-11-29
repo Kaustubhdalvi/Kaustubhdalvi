@@ -1,0 +1,209 @@
+"""Issue one signed Little Send-Off postcard per GitHub account and trail."""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import time
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+ROOT = Path(__file__).resolve().parents[1]
+ART = ROOT / "docs" / "postcards"
+TITLE = "[Postcard] The Little Send-Off"
+TRAIL = "the-welcoming-committee/puzzle-trail-v1"
+ISSUER = "@Kaustubhdalvi"
+DESIGN = "The Little Send-Off"
+REPO = "Kaustubhdalvi/Kaustubhdalvi"
+VIEWER = "https://kaustubhdalvi.github.io/Kaustubhdalvi/postcard.html"
+# Transit, qubits, coin, weather, rook and quiet move, in the trail's order.
+ANSWERS = (1, 1, 2, 1, 1, 2)
+OPT_IN = "I completed the six puzzles and would like The Little Send-Off issued to my GitHub account."
+REPLY_MARK = "<!-- welcoming-committee:postcard-v1 -->"
+ISSUE_QUERY = """
+query($owner:String!, $repo:String!, $number:Int!) {
+  repository(owner:$owner, name:$repo) {
+    issue(number:$number) {
+      id title body lastEditedAt author { login ... on User { id } }
+    }
+  }
+}
+"""
+
+
+def correct_answers(body):
+    text = (body or "").replace("\r\n", "\n").strip()
+    lines = text.splitlines()
+    if len(lines) == 5 and lines[:3] == [OPT_IN, "", "<!--"] and lines[-1] == "-->":
+        text = lines[3]
+    match = re.fullmatch(r"Trail answers: ([0-2](?:,[0-2]){5})", text)
+    return bool(match and tuple(map(int, match[1].split(","))) == ANSWERS)
+
+
+def signature(envelope, check=True):
+    args = ["node", str(ROOT / "scripts/postcard_crypto.cjs"), "verify" if check else "sign",
+            str(ART / "issuer-public.pem")]
+    data = json.dumps(envelope).encode() if check else envelope
+    result = subprocess.run(args, input=data, capture_output=True, timeout=20)
+    if check:
+        return result.returncode == 0
+    if result.returncode:
+        raise RuntimeError("Postcard signing failed. Check the configured key and published public key.")
+    return result.stdout.decode("ascii")
+
+
+def make_record(issue, *, self_check=False):
+    user = issue["user"]
+    uid = user["id"]
+    code = f"YARD-SEND-{uid}-{secrets.token_hex(6).upper()}"
+    claim = {"format": "yard.postcard.v1", "purpose": "issuer-self-test" if self_check else "trail-completion",
+             "code": code, "design": DESIGN, "holder": "@" + user["login"], "holderId": uid,
+             "issuer": ISSUER, "trail": TRAIL, "earnedAt": issue["created_at"], "issue": issue["number"],
+             "frontSHA256": hashlib.sha256((ART / "send-off-front.jpg").read_bytes()).hexdigest(),
+             "backSHA256": hashlib.sha256((ART / "send-off-back.jpg").read_bytes()).hexdigest()}
+    data = json.dumps(claim, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {"payload": base64.b64encode(data).decode("ascii"), "signature": signature(data, check=False)}
+
+
+def issued_code(envelope, uid):
+    if not signature(envelope):
+        raise ValueError("The stored postcard has an invalid issuer signature.")
+    claim = json.loads(base64.b64decode(envelope["payload"], validate=True))
+    if (claim["holderId"] != uid or claim["format"] != "yard.postcard.v1" or claim["issuer"] != ISSUER
+            or claim["purpose"] != "trail-completion" or claim["trail"] != TRAIL or claim["design"] != DESIGN
+            or not re.fullmatch(rf"YARD-SEND-{uid}-[A-F0-9]{{12}}", claim["code"])):
+        raise ValueError("The stored postcard does not match this account and trail.")
+    return claim["code"]
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class GitHub:
+    def __init__(self, token):
+        self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                        "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "welcoming-committee-postcards"}
+        self.opener = build_opener(NoRedirect())
+
+    def request(self, path, method="GET", body=None):
+        headers = dict(self.headers)
+        data = None
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+            data = json.dumps(body).encode()
+        req = Request("https://api.github.com" + path, data=data, headers=headers, method=method)
+        with self.opener.open(req, timeout=20) as response:
+            return json.load(response)
+
+
+def get_or_issue(api, issue, branch):
+    uid = issue["user"]["id"]
+    path = f"/repos/{REPO}/contents/postcards/records/{uid}.json"
+    envelope = None
+    for attempt in range(5):
+        try:
+            stored = api.request(path)
+        except HTTPError as exc:
+            if exc.code != 404:
+                raise
+        else:
+            return issued_code(json.loads(base64.b64decode(stored["content"])), uid)
+        if envelope is None:
+            envelope = make_record(issue)
+        content = base64.b64encode((json.dumps(envelope, indent=2) + "\n").encode()).decode("ascii")
+        # Never send sha: GitHub must create this path, never replace it.
+        try:
+            api.request(path, "PUT", {"branch": branch, "message": f"Issue a puzzle postcard to GitHub user {uid}",
+                                      "content": content})
+        except HTTPError as exc:
+            # Re-read after a competing creation or an unrelated branch advance.
+            if exc.code not in (409, 422) or attempt == 4:
+                raise
+            time.sleep(1 + attempt)
+        else:
+            return issued_code(envelope, uid)
+    raise RuntimeError("Postcard issuance did not finish.")
+
+
+def reply_and_close(api, number, body):
+    path = f"/repos/{REPO}/issues/{number}"
+    page = 1
+    while True:
+        comments = api.request(f"{path}/comments?per_page=100&page={page}")
+        if any(c["user"]["login"] == "github-actions[bot]" and (c["body"] or "").startswith(REPLY_MARK)
+               for c in comments):
+            break
+        if len(comments) < 100:
+            api.request(path + "/comments", "POST", {"body": REPLY_MARK + "\n" + body})
+            break
+        page += 1
+    api.request(path, "PATCH", {"state": "closed"})
+
+
+def process(event, api):
+    repo, issue = event["repository"], event["issue"]
+    if (event["action"] != "opened" or repo["full_name"] != REPO or issue["title"] != TITLE
+            or "pull_request" in issue):
+        return
+    user = issue["user"]
+    if (user["type"] != "User" or user["id"] != event["sender"]["id"]
+            or type(user["id"]) is not int or user["id"] < 1
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}", user["login"])):
+        return
+    owner, name = REPO.split("/")
+    current = api.request("/graphql", "POST", {"query": ISSUE_QUERY, "variables": {
+        "owner": owner, "repo": name, "number": issue["number"]}})
+    if current.get("errors"):
+        raise RuntimeError("GitHub could not confirm the original claim.")
+    live = current["data"]["repository"]["issue"]
+    # Never reply to a substituted or transferred issue or a different author.
+    if not live or live["id"] != issue["node_id"] or (live.get("author") or {}).get("id") != user["node_id"]:
+        return
+    if (live["lastEditedAt"] or live["title"] != TITLE or (live["body"] or "").replace("\r\n", "\n") != (issue["body"] or "").replace("\r\n", "\n")
+            or not correct_answers(issue["body"])):
+        reply_and_close(api, issue["number"], "This request could not be credited. Finish all six puzzles, then "
+                        "[open a fresh postcard claim from the trail](https://kaustubhdalvi.github.io/"
+                        "Kaustubhdalvi/puzzles.html). Submit the prefilled claim without editing it.")
+        return
+    code = get_or_issue(api, issue, repo["default_branch"])
+    reply_and_close(api, issue["number"], f"**Your Little Send-Off postcard is ready.** "
+                    f"[Open, flip and share your postcard]({VIEWER}?code={code}).\n\n"
+                    f"Your signed serial is `{code}`. This GitHub account keeps the same postcard on future claims.")
+
+
+def self_check():
+    test = {"user": {"id": 1, "login": "issuer-check"}, "number": 0, "created_at": "2000-01-01T00:00:00Z"}
+    answer_line = "Trail answers: 1,1,2,1,1,2"
+    if not all(correct_answers(body) for body in (answer_line, f"{OPT_IN}\r\n\r\n<!--\r\n{answer_line}\r\n-->")) or any(correct_answers(body) for body in [
+        "", "Trail answers: 1,1,2,1,1", "Trail answers: 1,1,2,1,1,0", "Trail answers: 1,1,2,1,1,2\nextra"
+    ]):
+        raise RuntimeError("The six-answer validator failed its controls.")
+    envelope = make_record(test, self_check=True)
+    altered = dict(envelope, payload=base64.b64encode(b"changed").decode("ascii"))
+    if not signature(envelope) or signature(altered):
+        raise RuntimeError("The published key failed the signature controls.")
+    try:
+        issued_code(envelope, 1)
+    except ValueError:
+        pass
+    else:
+        raise RuntimeError("A diagnostic signature was accepted as a completion.")
+    print("Issuer self-check passed for all six answers, both artwork files and the published signing key.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--self-check", action="store_true")
+    args = parser.parse_args()
+    if args.self_check:
+        self_check()
+    else:
+        with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as source:
+            process(json.load(source), GitHub(os.environ["GH_TOKEN"]))
