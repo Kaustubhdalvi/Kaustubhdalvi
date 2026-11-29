@@ -18,7 +18,7 @@
   <header class="intro">
     <div class="intro-copy">
       <h1>Can you crack it?</h1>
-      <p>Pull up a seat by Cocoa’s cottage. Choose one of six puzzles, try your answer, then follow the reasoning.</p>
+      <p>Follow the trail from Cocoa’s cottage to the final checkmate. Submit an answer to see the reasoning. Each correct answer opens the next puzzle.</p>
     </div>
     <picture class="intro-scene">
       <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/Kaustubhdalvi/Kaustubhdalvi/main/assets/wave-mobile-still.svg?v=cocoa-cottage">
@@ -26,18 +26,21 @@
     </picture>
   </header>
   <div class="layout" id="notebook" tabindex="-1">
-    <nav class="challenge-nav" aria-label="Challenges">
-      <h2 class="nav-title">Choose a puzzle</h2>
-      <ul>
-        <li><a class="navlink" href="#transit">Star transits</a></li>
-        <li><a class="navlink" href="#qubits">Quantum pairs</a></li>
-        <li><a class="navlink" href="#coin">Coin tosses</a></li>
-        <li><a class="navlink" href="#weather">Weather data</a></li>
-        <li><a class="navlink" href="#chess">Chess endgames</a></li>
-      </ul>
+    <nav class="challenge-nav" aria-label="Puzzle trail">
+      <h2 class="nav-title">Puzzle trail</h2>
+      <p id="trail-count">0 of 6 solved</p>
+      <ol class="trail-list">
+        <li><a class="navlink" data-route="transit" href="#transit" aria-current="step"><span class="trail-marker" aria-hidden="true">1</span><span class="trail-label">Star transits</span><span class="trail-state">Open</span></a></li>
+        <li><a class="navlink" data-route="qubits" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">2</span><span class="trail-label">Quantum pairs</span><span class="trail-state">Locked</span></a></li>
+        <li><a class="navlink" data-route="coin" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">3</span><span class="trail-label">Coin tosses</span><span class="trail-state">Locked</span></a></li>
+        <li><a class="navlink" data-route="weather" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">4</span><span class="trail-label">Weather data</span><span class="trail-state">Locked</span></a></li>
+        <li><a class="navlink" data-route="chess" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">5</span><span class="trail-label">Mate in one</span><span class="trail-state">Locked</span></a></li>
+        <li><a class="navlink" data-route="chess-2" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">6</span><span class="trail-label">Mate in two</span><span class="trail-state">Locked</span></a></li>
+      </ol>
     </nav>
     <div class="pages">
-      <noscript><p class="nojs">Open any puzzle’s solution to read the reasoning. Enable JavaScript to try answers and replay the chess moves.</p></noscript>
+      <p id="route-note" class="route-note" role="status" hidden></p>
+      <noscript><p class="nojs">Turn on JavaScript to submit your answer and unlock the next puzzle.</p></noscript>
 <article id="transit" aria-labelledby="t-transit">
 <p class="domain">Astrophysics</p><h2 id="t-transit" tabindex="-1">A shadow across a star</h2>
 <div class="figure"><svg xmlns="http://www.w3.org/2000/svg" width="640" height="136" viewBox="0 0 640 136" role="img" aria-labelledby="transit-title transit-desc">
@@ -74,12 +77,19 @@
 <p class="body-copy">Two tiny planets pass across the center of the same star. The inner planet takes <strong>8 days</strong> to orbit and <strong>64 minutes</strong> to cross the star. The outer planet takes <strong>27 days</strong> to orbit.</p>
 <p class="assumption">Assume circular, edge-on orbits. Treat each planet as a point crossing a straight line at its mid-transit speed.</p>
 <p class="question" id="q-transit">How long does the outer planet’s transit last?</p>
-<div class="choices" role="group" aria-labelledby="q-transit"><button type="button" class="choice" value="0" disabled>64 min</button><button type="button" class="choice" value="1" disabled>96 min</button><button type="button" class="choice" value="2" disabled>216 min</button></div>
+<form class="answer-form" aria-labelledby="q-transit">
+  <div class="choices" role="radiogroup" aria-labelledby="q-transit">
+    <label class="choice-option"><input type="radio" class="choice" name="answer-transit" value="0" disabled><span>64 min</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-transit" value="1" disabled><span>96 min</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-transit" value="2" disabled><span>216 min</span></label>
+  </div>
+  <button type="submit" class="submit-answer" disabled>Submit answer</button>
+</form>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>See the reasoning</summary><p><strong>96 minutes.</strong> Both planets cross the same stellar diameter. By Kepler’s third law, orbital radius scales as period to the power ⅔. Speed is circumference divided by period, so the time to cross the star scales as the cube root of the period.</p><p>The outer planet takes <span class="math">∛(27/8) = 3/2</span> times as long. Multiply 64 minutes by 3/2 to get 96.</p></details>
-<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#qubits">Next · Quantum pairs →</a></div></article>
+<details hidden class="actions"><summary>See the reasoning</summary><p><strong>96 minutes.</strong> Both planets cross the same stellar diameter. By Kepler’s third law, orbital radius scales as period to the power ⅔. Speed is circumference divided by period, so the time to cross the star scales as the cube root of the period.</p><p>The outer planet takes <span class="math">∛(27/8) = 3/2</span> times as long. Multiply 64 minutes by 3/2 to get 96.</p></details>
+<div class="foot" hidden><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#qubits">Next · Quantum pairs →</a></div></article>
 
-<article id="qubits" aria-labelledby="t-qubits">
+<article hidden id="qubits" aria-labelledby="t-qubits">
 <p class="domain">Quantum computing</p><h2 id="t-qubits" tabindex="-1">Two fair qubits</h2>
 <div class="figure"><svg xmlns="http://www.w3.org/2000/svg" width="640" height="136" viewBox="0 0 640 136" role="img" aria-labelledby="qubits-title qubits-desc">
 <title id="qubits-title">Measure a Bell pair after a possible phase flip</title>
@@ -95,10 +105,17 @@
   <li>Apply a Hadamard (H) to each qubit, then measure both in the computational basis.</li>
 </ol>
 <p class="question" id="q-qubits">How often do the two measurements match?</p>
-<div class="choices" role="group" aria-labelledby="q-qubits"><button type="button" class="choice" value="0" disabled>1/2</button><button type="button" class="choice" value="1" disabled>3/4</button><button type="button" class="choice" value="2" disabled>Always</button></div>
+<form class="answer-form" aria-labelledby="q-qubits">
+  <div class="choices" role="radiogroup" aria-labelledby="q-qubits">
+    <label class="choice-option"><input type="radio" class="choice" name="answer-qubits" value="0" disabled><span>1/2</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-qubits" value="1" disabled><span>3/4</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-qubits" value="2" disabled><span>Always</span></label>
+  </div>
+  <button type="submit" class="submit-answer" disabled>Submit answer</button>
+</form>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>See the reasoning</summary><p><strong>3/4 of the trials.</strong> In the three unflipped trials out of four, the two Hadamards restore the original Bell pair. Both possible outcomes, 00 and 11, match.</p><p>In the flipped trials, Z turns the plus sign into a minus. The Hadamards then produce <span class="math">(|01⟩ + |10⟩)/√2</span>. Every flipped trial yields opposite bits.</p></details>
-<details class="lab js-control"><summary>Experiment with the phase-flip rate</summary>
+<details hidden class="actions"><summary>See the reasoning</summary><p><strong>3/4 of the trials.</strong> In the three unflipped trials out of four, the two Hadamards restore the original Bell pair. Both possible outcomes, 00 and 11, match.</p><p>In the flipped trials, Z turns the plus sign into a minus. The Hadamards then produce <span class="math">(|01⟩ + |10⟩)/√2</span>. Every flipped trial yields opposite bits.</p></details>
+<details class="lab js-control" hidden><summary>Experiment with the phase-flip rate</summary>
 <div class="instrument">
   <div><label for="phase-flip">Phase flip <output id="flip-value" for="phase-flip">25%</output></label>
     <input id="phase-flip" type="range" min="0" max="100" value="25" step="1" aria-describedby="marginal-reading"></div>
@@ -109,9 +126,9 @@
   </div>
 </div></details>
 
-<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#coin">Next · Coin tosses →</a></div></article>
+<div class="foot" hidden><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#coin">Next · Coin tosses →</a></div></article>
 
-<article id="coin" aria-labelledby="t-coin">
+<article hidden id="coin" aria-labelledby="t-coin">
 <p class="domain">Probability</p><h2 id="t-coin" tabindex="-1">Race to three tosses</h2>
 <div class="figure"><svg xmlns="http://www.w3.org/2000/svg" width="640" height="136" viewBox="0 0 640 136" role="img" aria-labelledby="coin-title coin-desc">
 <title id="coin-title">Race between two three-flip patterns</title>
@@ -166,12 +183,19 @@
 <p class="body-copy">One side is waiting for <strong>HHT</strong>. The other is waiting for <strong>HTH</strong>. Toss a fair coin independently until one of those sequences appears in three consecutive tosses.</p>
 <p class="assumption">H means heads and T means tails. Each sequence has a 1-in-8 chance in any fixed window of three tosses.</p>
 <p class="question" id="q-coin">What is the chance that HHT appears first?</p>
-<div class="choices" role="group" aria-labelledby="q-coin"><button type="button" class="choice" value="0" disabled>1/3</button><button type="button" class="choice" value="1" disabled>1/2</button><button type="button" class="choice" value="2" disabled>2/3</button></div>
+<form class="answer-form" aria-labelledby="q-coin">
+  <div class="choices" role="radiogroup" aria-labelledby="q-coin">
+    <label class="choice-option"><input type="radio" class="choice" name="answer-coin" value="0" disabled><span>1/3</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-coin" value="1" disabled><span>1/2</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-coin" value="2" disabled><span>2/3</span></label>
+  </div>
+  <button type="submit" class="submit-answer" disabled>Submit answer</button>
+</form>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>See the reasoning</summary><p><strong>2/3.</strong> Start at the first H. If the next toss is H, the next T seals an HHT win. If the next two tosses are TH, HTH wins. If they are TT, you are back to waiting for the first H.</p><p>One round yields an HHT win with probability 1/2, an HTH win with 1/4, and a restart with 1/4. Conditioning on a decisive round gives (1/2)/(3/4) = 2/3.</p></details>
-<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#weather">Next · Weather data →</a></div></article>
+<details hidden class="actions"><summary>See the reasoning</summary><p><strong>2/3.</strong> Start at the first H. If the next toss is H, the next T seals an HHT win. If the next two tosses are TH, HTH wins. If they are TT, you are back to waiting for the first H.</p><p>One round yields an HHT win with probability 1/2, an HTH win with 1/4, and a restart with 1/4. Conditioning on a decisive round gives (1/2)/(3/4) = 2/3.</p></details>
+<div class="foot" hidden><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#weather">Next · Weather data →</a></div></article>
 
-<article id="weather" aria-labelledby="t-weather">
+<article hidden id="weather" aria-labelledby="t-weather">
 <p class="domain">Data verification</p><h2 id="t-weather" tabindex="-1">Which run would you ship?</h2>
 <div class="figure"><svg xmlns="http://www.w3.org/2000/svg" width="640" height="136" viewBox="0 0 640 136" role="img" aria-labelledby="weather-title weather-desc">
   <title id="weather-title">Two data feeds, two clocks</title>
@@ -224,19 +248,19 @@
 </ol>
 <div class="feeds"><div class="feed"><strong>January 7 · UTC+05:30</strong><span>05:28 · N · 4 °C</span><span>05:30 · S · 7 °C</span></div><div class="feed"><strong>January 6–7 · UTC</strong><span>Jan 6, 23:58 · NORTH · 4 °C</span><span>Jan 7, 00:00 · NORTH · 5 °C</span></div></div>
 <p class="question" id="q-weather">All three runs return three rows totaling 16 °C. Which ordered UTC output would you ship?</p>
-<div class="choices runs" role="group" aria-labelledby="q-weather">
-<button type="button" class="choice" value="0" disabled><span class="run">Run A</span><span class="samples"><span>Jan 7, 00:00 · NORTH 5°, SOUTH 7°</span><span>Jan 7, 23:58 · NORTH 4°</span></span></button>
-<button type="button" class="choice" value="1" disabled><span class="run">Run B</span><span class="samples"><span>Jan 6, 23:58 · NORTH 4°</span><span>Jan 7, 00:00 · NORTH 5°, SOUTH 7°</span></span></button>
-<button type="button" class="choice" value="2" disabled><span class="run">Run C</span><span class="samples"><span>Jan 6, 23:58 · NORTH 4°</span><span>Jan 7, 00:00 · NORTH 7°, SOUTH 5°</span></span></button></div>
+<form class="answer-form" aria-labelledby="q-weather">
+  <div class="choices runs" role="radiogroup" aria-labelledby="q-weather">
+    <label class="choice-option"><input type="radio" class="choice" name="answer-weather" value="0" disabled><span class="run">Run A</span><span class="samples"><span>Jan 7, 00:00 · NORTH 5°, SOUTH 7°</span><span>Jan 7, 23:58 · NORTH 4°</span></span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-weather" value="1" disabled><span class="run">Run B</span><span class="samples"><span>Jan 6, 23:58 · NORTH 4°</span><span>Jan 7, 00:00 · NORTH 5°, SOUTH 7°</span></span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-weather" value="2" disabled><span class="run">Run C</span><span class="samples"><span>Jan 6, 23:58 · NORTH 4°</span><span>Jan 7, 00:00 · NORTH 7°, SOUTH 5°</span></span></label>
+  </div>
+  <button type="submit" class="submit-answer" disabled>Submit answer</button>
+</form>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>See the reasoning</summary><p><strong>Ship B.</strong> Subtract 5 hours and 30 minutes from the local timestamps. The first local reading moves to January 6 at 23:58 UTC and matches the UTC feed exactly. At midnight NORTH reports 5 °C and SOUTH reports 7 °C. A shifts the earlier date a day forward. C gives each station the other station’s midnight reading.</p></details>
-<details id="fixture-runner" class="lab js-control"><summary>Run all three outputs through the verifier</summary>
-<div class="terminal"><strong>Weather merge · verifier output</strong><p id="terminal-output" aria-live="polite" aria-atomic="true"></p></div></details>
-
-<div class="foot"><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/station_merge.py">Inspect the verifier</a><a class="next" href="#chess">Next · Chess endgames →</a></div></article>
-<article id="chess" aria-labelledby="t-chess"><p class="domain">Chess endgames</p><h2 id="t-chess" tabindex="-1">Find the checkmate</h2>
-<div class="studies" role="group" aria-label="Select a position"><a class="study-link" href="#chess">Mate in one</a><a class="study-link" href="#chess-2">Mate in two</a></div>
-<section class="study" data-exercise="rook" data-route="chess" aria-labelledby="study-rook">
+<details hidden class="actions"><summary>See the reasoning</summary><p><strong>Ship B.</strong> Subtract 5 hours and 30 minutes from the local timestamps. The first local reading moves to January 6 at 23:58 UTC and matches the UTC feed exactly. At midnight NORTH reports 5 °C and SOUTH reports 7 °C. A shifts the earlier date a day forward. C gives each station the other station’s midnight reading.</p></details>
+<div class="foot" hidden><a class="next" href="#chess">Next · Mate in one →</a></div></article>
+<article hidden id="chess" aria-labelledby="t-chess"><p class="domain">Chess endgames</p><h2 id="t-chess" tabindex="-1">Find the checkmate</h2>
+<section hidden class="study" data-exercise="rook" data-route="chess" aria-labelledby="study-rook">
 <div class="study-body"><figure class="board-figure"><svg viewBox="0 0 266 268" role="img" aria-labelledby="board-title-rook board-desc-rook">
 <title id="board-title-rook">Close the h-file chessboard</title>
 <desc class="board-desc" id="board-desc-rook">White to move. Black king h8. White king f7. White rook b3. White pieces are ivory. The a1 square is at the bottom left.</desc>
@@ -268,14 +292,21 @@
 </svg></figure>
 <div><h3 id="study-rook" tabindex="-1">Close the h-file</h3>
 <p class="question" id="q-rook">White to move. Which rook move delivers checkmate?</p>
-<div class="choices" role="group" aria-labelledby="q-rook"><button type="button" class="choice" value="0" disabled>Rb8</button><button type="button" class="choice" value="1" disabled>Rh3</button><button type="button" class="choice" value="2" disabled>Ra3</button></div>
+<form class="answer-form" aria-labelledby="q-rook">
+  <div class="choices" role="radiogroup" aria-labelledby="q-rook">
+    <label class="choice-option"><input type="radio" class="choice" name="answer-rook" value="0" disabled><span>Rb8</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-rook" value="1" disabled><span>Rh3</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-rook" value="2" disabled><span>Ra3</span></label>
+  </div>
+  <button type="submit" class="submit-answer" disabled>Submit answer</button>
+</form>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>See the mating line</summary><p><strong>1. Rh3#.</strong> The rook checks along the h-file. The white king covers g8 and g7, so Black has no escape.</p>
+<details hidden class="actions"><summary>See the mating line</summary><p><strong>1. Rh3#.</strong> The rook checks along the h-file. The white king covers g8 and g7, so Black has no escape.</p>
 <div class="replay js-control"><button type="button" class="replay-button">Play the next move</button>
 <span class="move-caption" role="status" aria-live="polite">Start · White to move</span></div></details></div></div>
-<div class="foot"><a class="next" href="#chess-2">Next · Mate in two →</a></div>
+<div class="foot" hidden><a class="next" href="#chess-2">Next · Mate in two →</a></div>
 </section>
-<section class="study" data-exercise="quiet" data-route="chess-2" id="chess-2" aria-labelledby="study-quiet">
+<section hidden class="study" data-exercise="quiet" data-route="chess-2" id="chess-2" aria-labelledby="study-quiet">
 <div class="study-body"><figure class="board-figure"><svg viewBox="0 0 266 268" role="img" aria-labelledby="board-title-quiet board-desc-quiet">
 <title id="board-title-quiet">The quiet step chessboard</title>
 <desc class="board-desc" id="board-desc-quiet">White to move. Black king a8. White king c6. White rook d6. White knight c4. White pieces are ivory. The a1 square is at the bottom left.</desc>
@@ -308,12 +339,20 @@
 </svg></figure>
 <div><h3 id="study-quiet" tabindex="-1">The quiet step</h3>
 <p class="question" id="q-quiet">White to move. Which first move forces checkmate on White’s next turn?</p>
-<div class="choices" role="group" aria-labelledby="q-quiet"><button type="button" class="choice" value="0" disabled>Rd8</button><button type="button" class="choice" value="1" disabled>Nb6</button><button type="button" class="choice" value="2" disabled>Kb6</button></div>
+<form class="answer-form" aria-labelledby="q-quiet">
+  <div class="choices" role="radiogroup" aria-labelledby="q-quiet">
+    <label class="choice-option"><input type="radio" class="choice" name="answer-quiet" value="0" disabled><span>Rd8</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-quiet" value="1" disabled><span>Nb6</span></label>
+    <label class="choice-option"><input type="radio" class="choice" name="answer-quiet" value="2" disabled><span>Kb6</span></label>
+  </div>
+  <button type="submit" class="submit-answer" disabled>Submit answer</button>
+</form>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-<details class="actions"><summary>See the mating line</summary><p><strong>1. Kb6! Kb8 2. Rd8#.</strong> White’s king takes away a7 and b7, leaving Black just one legal reply, Kb8. The rook then controls the eighth rank while the king covers a7, b7 and c7.</p>
+<details hidden class="actions"><summary>See the mating line</summary><p><strong>1. Kb6! Kb8 2. Rd8#.</strong> White’s king takes away a7 and b7, leaving Black just one legal reply, Kb8. The rook then controls the eighth rank while the king covers a7, b7 and c7.</p>
 <div class="replay js-control"><button type="button" class="replay-button">Play the next move</button>
 <span class="move-caption" role="status" aria-live="polite">Start · White to move</span></div></details></div></div>
-<div class="foot"><a class="next" href="#transit">Back to star transits ↑</a></div>
+<p class="trail-finish" hidden><strong>Trail complete!</strong> You solved all six puzzles. Revisit any stop to explore its reasoning.</p>
+<div class="foot" hidden><a href="https://github.com/Kaustubhdalvi#the-welcoming-committee">Return to the yard</a><a class="next" href="#transit">Revisit star transits</a></div>
 </section>
 </article>
 </div></div></main>
@@ -329,61 +368,153 @@
   };
   const panels = Array.from(document.querySelectorAll('article'));
   const studies = Array.from(document.querySelectorAll('.study'));
-  const ids = new Set([...panels.map(panel => panel.id), ...studies.map(study => study.dataset.route)]);
-  const navigation = document.querySelectorAll('.navlink,.study-link,.next');
-  function openPanel(route, focus, studyLink = false) {
-    const panelId = route === 'chess-2' ? 'chess' : route;
-    for (const panel of panels) panel.hidden = panel.id !== panelId;
-    for (const study of studies) study.hidden = study.dataset.route !== route;
-    for (const link of navigation) {
-      if (link.classList.contains('next')) continue;
-      const isStudy = link.classList.contains('study-link');
-      if (link.hash.slice(1) === (isStudy ? route : panelId)) {
-        link.setAttribute('aria-current', isStudy ? 'true' : 'page');
-      } else {
-        link.removeAttribute('aria-current');
-      }
-    }
-    if (focus) {
-      const heading = (studyLink || route === 'chess-2')
-        ? studies.find(study => study.dataset.route === route).querySelector('h3')
-        : document.getElementById('t-' + panelId);
-      heading.focus({preventScroll:true});
-    }
-  }
-  function routeFromUrl() {
-    const route = location.hash.slice(1);
-    return ids.has(route) ? route : 'transit';
-  }
-  document.documentElement.classList.add('enhanced');
-  openPanel(routeFromUrl(), false);
-  window.addEventListener('hashchange', () => {
-    if (ids.has(location.hash.slice(1)) || !location.hash) openPanel(routeFromUrl(), true);
+  const steps = Array.from(document.querySelectorAll('.navlink'), link => {
+    const route = link.dataset.route;
+    const exercise = studies.find(study => study.dataset.route === route) || document.getElementById(route);
+    return {
+      route, link, exercise,
+      name: link.querySelector('.trail-label').textContent,
+      response: responses[exercise.dataset.exercise || route],
+      choices: Array.from(exercise.querySelectorAll('.choice')),
+      form: exercise.querySelector('.answer-form'),
+      submit: exercise.querySelector('.submit-answer'),
+      feedback: exercise.querySelector('.feedback'),
+      reasoning: exercise.querySelector('.actions'),
+      lastAnswer: null
+    };
   });
-  for (const link of navigation) {
+  const progressKey = 'committee-puzzle-trail-v1';
+  const note = document.getElementById('route-note');
+  function readSaved(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, String(value)); } catch { /* Play continues in this tab. */ }
+  }
+  function savedProgress() {
+    const raw = readSaved(progressKey);
+    const value = Number(raw);
+    return raw === String(value) && Number.isInteger(value) && value >= 0 && value <= steps.length ? value : 0;
+  }
+  function attemptKey(step) {
+    return progressKey + '-attempt-' + step.route;
+  }
+  let solved = savedProgress();
+  let active = 0;
+
+  function showFeedback(step, answer) {
+    const correct = answer === step.response.correct;
+    step.feedback.classList.toggle('wrong', !correct);
+    step.feedback.textContent = step.response.text[answer];
+  }
+  function restoreAnswer(step, index) {
+    const saved = readSaved(attemptKey(step));
+    let answer = null;
+    if (index < solved) answer = step.response.correct;
+    else if (index === solved && step.choices.some(choice => choice.value === saved)) answer = Number(saved);
+    if (answer === null) return;
+    step.lastAnswer = answer;
+    step.choices.find(choice => Number(choice.value) === answer).checked = true;
+    step.submit.disabled = false;
+    showFeedback(step, answer);
+  }
+  function updateTrail() {
+    document.getElementById('trail-count').textContent = solved + ' of ' + steps.length + ' solved';
+    steps.forEach((step, index) => {
+      const done = index < solved;
+      const locked = index > solved;
+      step.link.dataset.solved = String(done);
+      step.link.querySelector('.trail-marker').textContent = done ? '✓' : String(index + 1);
+      step.link.querySelector('.trail-state').textContent = done ? 'Solved' : locked ? 'Locked' : 'Open';
+      if (locked) {
+        step.link.removeAttribute('href');
+        step.link.setAttribute('role', 'link');
+        step.link.setAttribute('aria-disabled', 'true');
+      } else {
+        step.link.setAttribute('href', '#' + step.route);
+        step.link.removeAttribute('role');
+        step.link.removeAttribute('aria-disabled');
+      }
+      if (index === active) step.link.setAttribute('aria-current', 'step');
+      else step.link.removeAttribute('aria-current');
+      for (const choice of step.choices) choice.disabled = locked;
+      step.reasoning.hidden = !done && step.lastAnswer === null;
+      step.exercise.querySelector('.foot').hidden = !done;
+      const lab = step.exercise.querySelector('.lab');
+      if (lab) lab.hidden = step.reasoning.hidden;
+    });
+    document.querySelector('.trail-finish').hidden = solved !== steps.length;
+  }
+  function openRoute(moveFocus) {
+    const route = location.hash.slice(1);
+    const requested = steps.findIndex(step => step.route === route);
+    const next = Math.min(solved, steps.length - 1);
+    const blocked = requested > solved;
+    active = requested < 0 || blocked ? next : requested;
+    const step = steps[active];
+    note.hidden = !blocked;
+    note.textContent = blocked ? steps[requested].name + ' opens after ' + steps[requested - 1].name + '. Your current puzzle is ' + step.name + '.' : '';
+    if (blocked) history.replaceState(null, '', '#' + step.route);
+    const panel = step.exercise.closest('article');
+    for (const item of panels) item.hidden = item !== panel;
+    for (const study of studies) study.hidden = study !== step.exercise;
+    updateTrail();
+    if (moveFocus) {
+      const heading = step.exercise.querySelector('h3, h2');
+      heading.focus({preventScroll:true});
+      (blocked ? note : panel).scrollIntoView({block:'start'});
+    }
+  }
+
+  document.documentElement.classList.add('enhanced');
+  steps.forEach((step, index) => {
+    restoreAnswer(step, index);
+    step.form.addEventListener('change', () => {
+      const selected = step.form.querySelector('.choice:checked');
+      step.submit.disabled = !selected;
+      if (selected && Number(selected.value) === step.lastAnswer) showFeedback(step, step.lastAnswer);
+      else step.feedback.textContent = '';
+    });
+    step.form.addEventListener('submit', event => {
+      event.preventDefault();
+      const selected = step.form.querySelector('.choice:checked');
+      if (active !== index || index > solved || !selected) return;
+      const answer = Number(selected.value);
+      step.lastAnswer = answer;
+      note.hidden = true;
+      showFeedback(step, answer);
+      if (answer === step.response.correct && index === solved) {
+        solved = Math.max(solved + 1, savedProgress());
+        save(progressKey, solved);
+        step.feedback.textContent += steps[index + 1] ? ' Next puzzle unlocked: ' + steps[index + 1].name + '.' : ' All six puzzles solved!';
+      } else if (index === solved) {
+        save(attemptKey(step), answer);
+      }
+      updateTrail();
+    });
+  });
+  openRoute(false);
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#notebook') openRoute(true);
+  });
+  for (const link of document.querySelectorAll('.navlink,.next')) {
     link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      if (!link.hasAttribute('href') || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-      openPanel(link.hash.slice(1), true, link.classList.contains('study-link'));
-      if (link.classList.contains('next')) document.getElementById('notebook').scrollIntoView({block:'start'});
+      openRoute(true);
     });
   }
-  for (const exercise of document.querySelectorAll('article:not(#chess),.study')) {
-    const choices = Array.from(exercise.querySelectorAll('.choice'));
-    const feedback = exercise.querySelector('.feedback');
-    const response = responses[exercise.dataset.exercise || exercise.id];
-    for (const choice of choices) {
-      choice.disabled = false;
-      choice.setAttribute('aria-pressed', 'false');
-      choice.addEventListener('click', () => {
-        const answer = Number(choice.value);
-        for (const button of choices) button.setAttribute('aria-pressed', String(button === choice));
-        feedback.classList.toggle('wrong', answer !== response.correct);
-        feedback.textContent = response.text[answer];
-      });
-    }
-  }
+  window.addEventListener('storage', event => {
+    const previous = solved;
+    if (event.key === progressKey) {
+      solved = Math.max(solved, savedProgress());
+      for (let i = previous; i < solved; i++) restoreAnswer(steps[i], i);
+    } else if (steps[solved] && event.key === attemptKey(steps[solved])) {
+      restoreAnswer(steps[solved], solved);
+    } else return;
+    updateTrail();
+  });
 
   const lines = {
     rook: [{start:'b3', to:'h3', caption:'1. Rh3# · Checkmate'}],
@@ -445,16 +576,6 @@
     slider.setAttribute('aria-valuetext', flip + '% phase flip, ' + (100 - flip) + '% of pairs match');
   });
 
-  const fixture = {"expected":[["2026-01-06T23:58Z","NORTH",4],["2026-01-07T00:00Z","NORTH",5],["2026-01-07T00:00Z","SOUTH",7]],"runs":{"A":[["2026-01-07T00:00Z","NORTH",5],["2026-01-07T00:00Z","SOUTH",7],["2026-01-07T23:58Z","NORTH",4]],"B":[["2026-01-06T23:58Z","NORTH",4],["2026-01-07T00:00Z","NORTH",5],["2026-01-07T00:00Z","SOUTH",7]],"C":[["2026-01-06T23:58Z","NORTH",4],["2026-01-07T00:00Z","NORTH",7],["2026-01-07T00:00Z","SOUTH",5]]},"reasons":{"A":"05:28 at +05:30 was 23:58 on January 6.","B":"The two 23:58 reports collapse. Both stations survive at midnight with their own readings.","C":"At midnight NORTH measured 5 °C and SOUTH measured 7 °C."}};
-  const runner = document.getElementById('fixture-runner');
-  runner.addEventListener('toggle', () => {
-    if (!runner.open) return;
-    const transcript = Object.entries(fixture.runs).map(([name, rows]) => {
-      const verdict = JSON.stringify(rows) === JSON.stringify(fixture.expected) ? 'PASS' : 'FAIL';
-      return name + '  ' + verdict + '  ' + fixture.reasons[name];
-    });
-    document.getElementById('terminal-output').textContent = transcript.join('\n');
-  });
 })();
 </script>
 </body></html>
