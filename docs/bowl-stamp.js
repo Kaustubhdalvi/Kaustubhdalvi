@@ -50,6 +50,10 @@
     };
   }
 
+  function currentLogin(account) {
+    return typeof account?.login === 'string' && handleFormat.test('@' + account.login) ? account.login : null;
+  }
+
   async function goldenForHandle(handle) {
     const response = await fetch('https://api.github.com/users/' + encodeURIComponent(handle.slice(1)), { cache: 'no-cache' });
     if (response.status === 404) throw new MissingAccount();
@@ -57,7 +61,7 @@
     const account = await response.json();
     if (!Number.isSafeInteger(account?.id) || account.id < 1) throw new Error('Invalid GitHub account response');
     const target = stampTarget(String(account.id), true);
-    target.currentLogin = typeof account.login === 'string' && handleFormat.test('@' + account.login) ? account.login : handle.slice(1);
+    target.currentLogin = currentLogin(account) || handle.slice(1);
     return target;
   }
 
@@ -125,11 +129,27 @@
     get('flip').textContent = back ? 'See front' : 'See reverse';
   }
 
+  async function resolveGoldenHolder(card) {
+    try {
+      const response = await fetch('https://api.github.com/user/' + card.record.holderId, { cache: 'no-cache' });
+      if (!response.ok) return;
+      const account = await response.json();
+      const login = currentLogin(account);
+      if (shown !== card || account?.id !== card.record.holderId || !login) return;
+      card.holderProfile = 'https://github.com/' + login;
+      get('holder').href = card.holderProfile;
+      get('holder').title = 'Open the holder’s GitHub profile';
+    } catch {
+      // The verified award is a durable attribution link even when GitHub is unreachable.
+    }
+  }
+
   function show(record, target, images) {
     const title = target.golden ? 'Cocoa’s Golden Bowl' : editions.get(record.edition);
     const permalink = site + 'bowl-stamp.html?' + target.query;
-    // A renamed account keeps its original numeric serial and printed name.
-    const holderProfile = 'https://github.com/' + (target.currentLogin || record.holder.slice(1));
+    // The printed handle is historical. A Golden Bowl is bound to its stable account ID.
+    const login = target.golden ? target.currentLogin : record.holder.slice(1);
+    const holderProfile = login ? 'https://github.com/' + login : permalink;
     shown = { record, title, permalink, base: target.base, holderProfile };
     for (const [index, face] of ['front', 'back'].entries()) {
       shown[face] = URL.createObjectURL(images[index]);
@@ -142,6 +162,7 @@
     }
     get('holder').href = holderProfile;
     get('holder').textContent = record.holder;
+    get('holder').title = login ? 'Open the holder’s GitHub profile' : 'Open this account’s verified award';
     get('issuer').href = 'https://github.com/' + record.issuer.slice(1);
     get('issuer').textContent = record.issuer;
     get('stamp-title').textContent = title;
@@ -154,6 +175,7 @@
     turn(false);
     get('stamp').hidden = false;
     get('status').textContent = 'Verified. Both sides match the published stamp record.';
+    if (target.golden && !login) void resolveGoldenHolder(shown);
   }
 
   async function lookup(query, goldOnly) {
@@ -198,10 +220,12 @@
 
   function snippet(card) {
     const { record, title, base, permalink, holderProfile } = card;
+    // A README may outlive the account's current username.
+    const holderLink = record.format === 'yard.golden-stamp.v1' ? permalink : holderProfile;
     return [
       '<a href="' + permalink + '"><img src="' + site + base + '.svg" width="220" alt="' + title + ', issued to ' + record.holder + '."></a>',
       '',
-      'Issued to [' + record.holder + '](' + holderProfile + ') · From [' + record.issuer +
+      'Issued to [' + record.holder + '](' + holderLink + ') · From [' + record.issuer +
         '](https://github.com/' + record.issuer.slice(1) + ') · [' + record.serial + '](' + permalink + ')',
       '', '<details>', '<summary>Turn the stamp over</summary>', '',
       '<a href="' + permalink + '"><img src="' + site + base + '-back.svg" width="220" alt="Reverse of ' + title + ', ' + record.serial + '."></a>',
