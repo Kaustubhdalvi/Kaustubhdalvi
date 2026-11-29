@@ -211,6 +211,7 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
 .awaiting-username .navlink[data-solved=true] .trail-marker { color: var(--link); }
 .awaiting-username .trail-label { font-weight: 500; }
 .awaiting-username .trail-state { display: none; }
+.visually-hidden,
 .awaiting-username .navlink[data-solved=true] .trail-state {
   display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
 }
