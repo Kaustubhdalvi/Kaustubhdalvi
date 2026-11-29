@@ -722,9 +722,7 @@
     event.preventDefault();
     openRoute(true);
   });
-  window.addEventListener('hashchange', () => {
-    if (location.hash !== '#notebook') openRoute(true);
-  });
+  window.addEventListener('hashchange', () => openRoute(true));
   for (const link of document.querySelectorAll('.navlink,.next')) {
     link.addEventListener('click', event => {
       if (!link.hasAttribute('href') || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
