@@ -52,18 +52,12 @@
     }
     .hero-copy {
       padding: clamp(20px, 4vw, 38px) clamp(18px, 4vw, 36px) 0;
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      align-items: center;
     }
     h1, h2, h3, p { margin: 0; }
     h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
     h1 { font-size: clamp(2.1rem, 5.4vw, 3.25rem); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
     .status { display: flex; align-items: center; gap: .55rem; margin-top: .65rem; font-size: .9rem; color: var(--glacier); }
     .status::before { content: ""; width: .44rem; height: .44rem; flex-shrink: 0; border-radius: 50%; background: var(--glacier); }
-    .price { align-self: flex-start; border-left: 1px solid #496a80; padding-left: clamp(12px, 3vw, 24px); white-space: nowrap; color: var(--glacier); font: 500 clamp(1.25rem, 3vw, 1.8rem)/1.15 system-ui, sans-serif; }
-    .price small { display: block; text-align: right; font-size: .65rem; letter-spacing: .14em; margin-top: .3em; }
     .yard-art { display: block; width: 100%; height: auto; margin: clamp(12px, 2.5vw, 22px) auto 0; aspect-ratio: 1152/168; }
     section + section { margin-top: 24px; }
     .panel { margin-top: 20px; padding: clamp(17px, 4vw, 32px); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; }
@@ -113,20 +107,17 @@
       .method + .method { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
     }
   </style>
-  <link rel="stylesheet" href="./bowl-shop.css?v=bc727cd9ae10">
+  <link rel="stylesheet" href="./bowl-shop.css?v=ad0228ade15e">
   <script defer src="./biscuit-rates.js?v=5f242a01834a"></script>
-  <script defer src="./bowl-shop.js?v=a63de5d70473"></script>
+  <script defer src="./bowl-shop.js?v=06e5f2b02dd0"></script>
 </head>
 <body>
   <main id="methods">
     <nav aria-label="Profile"><a id="yard" href="https://github.com/Kaustubhdalvi#the-welcoming-committee">← The Welcoming Committee</a></nav>
     <header class="hero">
       <div class="hero-copy">
-        <div>
-          <h1>Buy the pups a biscuit</h1>
-          <p class="status">The Paid bowl is available.</p>
-        </div>
-        <a class="price" data-biscuit href="./feed-and-play.html#checkout">US$1 <small>Send a biscuit ↓</small></a>
+        <h1>Buy the pups a biscuit</h1>
+        <p class="status">The Paid bowl is available.</p>
       </div>
       <img class="yard-art" src="https://raw.githubusercontent.com/Kaustubhdalvi/Kaustubhdalvi/main/assets/pip-guest-yard-hd-still.png" width="1152" height="168" alt="">
     </header>
@@ -134,46 +125,64 @@
       <article class="bowl-option" aria-labelledby="bowl-name">
         <div>
           <h2 id="bowl-name">The $1 bowl</h2>
-          <p>Send the pups a biscuit. Add a GitHub claim to earn <strong>1 leaderboard point</strong> when your payment is confirmed.</p>
+          <p>Add a GitHub claim to earn <strong>1 leaderboard point</strong> for a confirmed biscuit.</p>
         </div>
-        <a class="button" id="quick-biscuit" data-biscuit href="./feed-and-play.html#checkout">Choose the $1 bowl</a>
+        <a class="button" id="quick-biscuit" data-biscuit href="./feed-and-play.html#checkout">Send a $1 biscuit</a>
       </article>
       <div class="shelf-heading">
         <h2 id="stamps-heading">Stamps from the yard</h2>
         <a href="./bowl-stamp.html">Find an issued stamp <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="shelf-intro">Collect a little piece of the yard for your GitHub profile. Each US$5 purchase earns a personalized stamp and <strong>5 leaderboard points</strong> once Kaustubh confirms the payment.</p>
-      <div class="stamp-grid">
-        <article class="stamp-item" data-stamp="first-biscuit" aria-labelledby="first-biscuit-name">
-          <div class="stamp-stage" id="first-biscuit-preview">
-            <div class="stamp-face stamp-front"><img src="./stamps/first-biscuit.jpg" alt="A spaniel carries a biscuit above its bowl in a golden engraving." width="400" height="500" decoding="async"></div>
+      <p class="shelf-intro">A $5 stamp with your GitHub name, ready for your profile. Each confirmed stamp earns <strong>5 leaderboard points</strong>.</p>
+      <div class="stamp-gallery">
+        <div class="gallery-proof">
+          <div id="stamp-previews">
+            <article class="stamp-item" data-stamp="first-biscuit" aria-labelledby="first-biscuit-name">
+              <div class="stamp-stage" id="first-biscuit-preview">
+                <div class="stamp-face stamp-front"><img src="./stamps/first-biscuit.jpg" alt="A spaniel carries a biscuit above its bowl in a golden engraving." width="400" height="500" decoding="async"></div>
+              </div>
+              <h3 id="first-biscuit-name">First Biscuit</h3>
+            </article>
+            <article class="stamp-item" data-stamp="bowl-for-two" aria-labelledby="bowl-for-two-name" hidden>
+              <div class="stamp-stage" id="bowl-for-two-preview">
+                <div class="stamp-face stamp-front"><img src="./stamps/bowl-for-two.jpg" alt="Two puppies share a bowl beneath leafy branches in teal ink." width="400" height="500" decoding="async"></div>
+              </div>
+              <h3 id="bowl-for-two-name">A Bowl for Two</h3>
+            </article>
+            <article class="stamp-item" data-stamp="last-light" aria-labelledby="last-light-name" hidden>
+              <div class="stamp-stage" id="last-light-preview">
+                <div class="stamp-face stamp-front"><img src="./stamps/last-light.jpg" alt="A puppy watches the stars beside a warmly lit cottage." width="400" height="500" decoding="async"></div>
+              </div>
+              <h3 id="last-light-name">Last Light</h3>
+            </article>
           </div>
-          <div class="stamp-caption">
-            <h3 id="first-biscuit-name">First Biscuit</h3>
-            <button type="button" class="stamp-flip" aria-label="Flip First Biscuit" aria-controls="first-biscuit-preview" aria-pressed="false" hidden>Flip</button>
-          </div>
-          <a class="stamp-choose" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-stamp.yml&amp;stamp=First%20Biscuit" aria-label="Choose First Biscuit for US$5">Choose stamp <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="stamp-item" data-stamp="bowl-for-two" aria-labelledby="bowl-for-two-name">
-          <div class="stamp-stage" id="bowl-for-two-preview">
-            <div class="stamp-face stamp-front"><img src="./stamps/bowl-for-two.jpg" alt="Two puppies share a bowl beneath leafy branches in teal ink." width="400" height="500" decoding="async"></div>
-          </div>
-          <div class="stamp-caption">
-            <h3 id="bowl-for-two-name">A Bowl for Two</h3>
-            <button type="button" class="stamp-flip" aria-label="Flip A Bowl for Two" aria-controls="bowl-for-two-preview" aria-pressed="false" hidden>Flip</button>
-          </div>
-          <a class="stamp-choose" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-stamp.yml&amp;stamp=A%20Bowl%20for%20Two" aria-label="Choose A Bowl for Two for US$5">Choose stamp <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="stamp-item" data-stamp="last-light" aria-labelledby="last-light-name">
-          <div class="stamp-stage" id="last-light-preview">
-            <div class="stamp-face stamp-front"><img src="./stamps/last-light.jpg" alt="A puppy watches the stars beside a warmly lit cottage." width="400" height="500" decoding="async"></div>
-          </div>
-          <div class="stamp-caption">
-            <h3 id="last-light-name">Last Light</h3>
-            <button type="button" class="stamp-flip" aria-label="Flip Last Light" aria-controls="last-light-preview" aria-pressed="false" hidden>Flip</button>
-          </div>
-          <a class="stamp-choose" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-stamp.yml&amp;stamp=Last%20Light" aria-label="Choose Last Light for US$5">Choose stamp <span aria-hidden="true">→</span></a>
-        </article>
+          <button type="button" id="gallery-flip" class="stamp-flip" aria-controls="first-biscuit-preview" aria-pressed="false" hidden>Flip stamp</button>
+        </div>
+        <form id="stamp-picker" action="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new" method="get">
+          <input type="hidden" name="template" value="paid-stamp.yml">
+          <fieldset>
+            <legend>Choose a design</legend>
+            <div class="design-options">
+              <label class="design-option">
+                <input type="radio" name="stamp" data-stamp="first-biscuit" value="First Biscuit" checked>
+                <img src="./stamps/first-biscuit.jpg" width="32" height="40" alt="">
+                <span>First Biscuit</span>
+              </label>
+              <label class="design-option">
+                <input type="radio" name="stamp" data-stamp="bowl-for-two" value="A Bowl for Two">
+                <img src="./stamps/bowl-for-two.jpg" width="32" height="40" alt="">
+                <span>A Bowl for Two</span>
+              </label>
+              <label class="design-option">
+                <input type="radio" name="stamp" data-stamp="last-light" value="Last Light">
+                <img src="./stamps/last-light.jpg" width="32" height="40" alt="">
+                <span>Last Light</span>
+              </label>
+            </div>
+          </fieldset>
+          <button type="submit" id="stamp-continue" class="button">Continue with stamp · $5</button>
+          <noscript><p class="note">Continue to GitHub to open a claim for your chosen design.</p></noscript>
+        </form>
       </div>
       <template id="stamp-back-template">
         <div class="stamp-face stamp-back" aria-hidden="true" inert>
@@ -192,11 +201,11 @@
     <section class="panel checkout" id="checkout" aria-labelledby="payment-heading">
       <div class="shelf-heading">
         <h2 id="payment-heading" tabindex="-1">Send a biscuit</h2>
-        <button id="choose-biscuit" type="button" class="text-button" hidden>Switch to the $1 biscuit</button>
+        <button id="choose-biscuit" type="button" class="button biscuit-switch" hidden>Switch to the $1 biscuit</button>
       </div>
       <div class="claim">
         <a id="payment-claim" class="claim-link" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-biscuit.yml" target="_blank" rel="noopener">Open a biscuit claim ↗</a>
-        <p id="claim-instructions">For leaderboard credit, open a GitHub claim and put <strong>Biscuit #123</strong> in your payment note, using your own claim number. Each confirmed US$1 biscuit earns <strong>1 point</strong>.</p>
+        <p id="claim-instructions">For <strong>1 leaderboard point</strong>, add your claim number to the payment note, for example <strong>Biscuit #123</strong>.</p>
       </div>
       <div class="method-grid">
         <div class="method">

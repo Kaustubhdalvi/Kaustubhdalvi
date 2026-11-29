@@ -166,11 +166,12 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
 .postcard-teaser p { margin: 3px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.4; }
 .postcard-teaser-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .postcard-teaser-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: .85rem; line-height: 1.35; }
-#postcard-shortcut {
+#postcard-shortcut, .awaiting-username #postcard-lookup {
   padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px;
   color: var(--ink); background: var(--soft); font-weight: 620; text-decoration: none;
 }
-#postcard-shortcut:hover { border-color: var(--link); text-decoration: underline; }
+#postcard-shortcut:hover, .awaiting-username #postcard-lookup:hover { border-color: var(--link); text-decoration: underline; }
+.awaiting-username #postcard-lookup:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
 .awaiting-username .challenge-nav {
   grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr);
   gap: clamp(14px, 2.4vw, 24px); align-items: start;
@@ -204,6 +205,10 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
   gap: 5px; align-self: start;
 }
 .awaiting-username .postcard-teaser img { width: 58px; height: 58px; }
+@media (min-width: 761px) {
+  .awaiting-username .challenge-nav { align-items: stretch; }
+  .awaiting-username .postcard-teaser { align-self: stretch; align-content: space-between; }
+}
 @media (max-width: 760px) {
   .shell { width: calc(100% - 32px); }
   .layout { grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }

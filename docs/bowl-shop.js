@@ -2,6 +2,8 @@
   'use strict';
 
   const get = id => document.getElementById(id);
+  const picker = get('stamp-picker');
+  const flip = get('gallery-flip');
   const claimLink = get('payment-claim');
   const methods = ['paypal', 'upi'];
   const issueApi = 'https://api.github.com/repos/Kaustubhdalvi/Kaustubhdalvi';
@@ -32,7 +34,7 @@
     const hasNumber = /^[1-9][0-9]{0,9}$/.test(number);
     const mayPay = chosenStamp ? verifiedClaim : (hasNumber || !number);
     const invalid = Boolean(number) && !hasNumber;
-    const title = chosenStamp?.querySelector('h3').textContent;
+    const title = chosenStamp?.radio.value;
     const memo = mayPay && hasNumber ? (title ? 'Stamp #' + number + ' · ' + title : 'Biscuit #' + number) : '';
     for (const method of methods) {
       const field = get(method + '-claim');
@@ -94,7 +96,7 @@
   async function checkClaim(method) {
     if (!chosenStamp || !/^[1-9][0-9]{0,9}$/.test(claimNumber) || claimRequest) return;
     const number = claimNumber;
-    const title = chosenStamp.querySelector('h3').textContent;
+    const title = chosenStamp.radio.value;
     const controller = new AbortController();
     const options = { signal: controller.signal, credentials: 'omit', cache: 'no-store', redirect: 'error' };
     const timeout = setTimeout(() => controller.abort(), 10000);
@@ -140,64 +142,99 @@
     }
   }
 
-  function checkoutUrl(article) {
+  function checkoutUrl(edition) {
     const url = new URL(location.href);
-    if (article) url.searchParams.set('stamp', article.dataset.stamp);
+    if (edition) url.searchParams.set('stamp', edition.radio.dataset.stamp);
     else url.searchParams.delete('stamp');
     url.hash = 'checkout';
     return url;
   }
 
-  function choose(article, moveFocus = true) {
-    if (chosenStamp !== article) {
+  function stampClaimUrl(edition) {
+    const url = new URL(picker.getAttribute('action'));
+    url.searchParams.set('template', picker.querySelector('input[name="template"]').value);
+    url.searchParams.set('stamp', edition.radio.value);
+    return url.href;
+  }
+
+  function choose(edition, moveFocus = true) {
+    if (chosenStamp !== edition) {
       clearClaim();
       claimNumber = '';
       methods.forEach(method => { get(method + '-claim').value = ''; });
     }
-    chosenStamp = article;
-    const title = article?.querySelector('h3').textContent;
-    get('payment-heading').textContent = title ? 'Collect ' + title : 'Send a biscuit';
-    claimLink.href = article ? article.querySelector('.stamp-choose').dataset.claim : biscuitClaim;
-    claimLink.textContent = article ? 'Open a stamp claim ↗' : 'Open a biscuit claim ↗';
-    get('choose-biscuit').hidden = !article;
+    chosenStamp = edition;
+    get('payment-heading').textContent = edition ? 'Collect ' + edition.radio.value : 'Send a biscuit';
+    claimLink.href = edition ? stampClaimUrl(edition) : biscuitClaim;
+    claimLink.textContent = edition ? 'Open a stamp claim ↗' : 'Open a biscuit claim ↗';
+    get('choose-biscuit').hidden = !edition;
     document.querySelectorAll('.claim-label').forEach(label => {
-      label.textContent = article ? 'GitHub claim # (required)' : 'GitHub claim # (optional)';
+      label.textContent = edition ? 'GitHub claim # (required)' : 'GitHub claim # (optional)';
     });
-    methods.forEach(method => { get(method + '-claim').required = Boolean(article); });
-    if (article) {
-      get('claim-instructions').textContent = 'Open one GitHub claim for this purchase. Enter the issue number under your payment method and check the claim. Then send US$5 using the payment note shown. Your stamp is issued to the GitHub account that opened the claim.';
+    methods.forEach(method => { get(method + '-claim').required = Boolean(edition); });
+    if (edition) {
+      get('claim-instructions').textContent = 'Open a GitHub claim for this design. Check its issue number below, then send US$5 with the payment note shown.';
     } else {
       get('claim-instructions').innerHTML = biscuitInstructions;
     }
     renderCheckout();
     if (moveFocus) {
-      history.replaceState(null, '', checkoutUrl(article));
+      history.replaceState(null, '', checkoutUrl(edition));
       get('payment-heading').focus({ preventScroll: true });
       get('checkout').scrollIntoView({ block: 'start' });
     }
   }
 
-  function prepareCard(article) {
-    const front = article.querySelector('.stamp-front');
-    const back = get('stamp-back-template').content.firstElementChild.cloneNode(true);
-    front.after(back);
-    const flip = article.querySelector('.stamp-flip');
-    flip.hidden = false;
-    flip.addEventListener('click', () => {
-      const reversed = article.classList.toggle('is-flipped');
+  function prepareGallery() {
+    const cards = Array.from(get('stamp-previews').querySelectorAll('.stamp-item'));
+    const editions = Array.from(picker.querySelectorAll('input[name="stamp"]'), radio => {
+      const card = cards.find(article => article.dataset.stamp === radio.dataset.stamp);
+      const front = card.querySelector('.stamp-front');
+      const back = get('stamp-back-template').content.firstElementChild.cloneNode(true);
+      front.after(back);
+      return { radio, card, front, back };
+    });
+    let preview;
+
+    function showSide(reversed) {
+      preview.card.classList.toggle('is-flipped', reversed);
       flip.setAttribute('aria-pressed', String(reversed));
-      front.inert = reversed;
-      front.setAttribute('aria-hidden', String(reversed));
-      back.inert = !reversed;
-      back.setAttribute('aria-hidden', String(!reversed));
-    });
-    const select = article.querySelector('.stamp-choose');
-    select.dataset.claim = select.href;
-    select.href = checkoutUrl(article).href;
-    select.addEventListener('click', event => {
+      preview.front.inert = reversed;
+      preview.front.setAttribute('aria-hidden', String(reversed));
+      preview.back.inert = !reversed;
+      preview.back.setAttribute('aria-hidden', String(!reversed));
+    }
+
+    function showPreview(edition) {
+      preview = edition;
+      for (const entry of editions) {
+        const selected = entry === edition;
+        entry.radio.checked = selected;
+        entry.card.hidden = !selected;
+        entry.card.inert = !selected;
+      }
+      flip.setAttribute('aria-controls', edition.card.querySelector('.stamp-stage').id);
+      showSide(false);
+    }
+
+    for (const edition of editions) {
+      edition.radio.addEventListener('change', () => {
+        if (edition.radio.checked) showPreview(edition);
+      });
+    }
+    flip.hidden = false;
+    flip.addEventListener('click', () => showSide(flip.getAttribute('aria-pressed') === 'false'));
+    picker.addEventListener('submit', event => {
       event.preventDefault();
-      choose(article);
+      const selected = editions.find(edition => edition.radio.checked);
+      if (!selected) return;
+      if (selected !== preview) showPreview(selected);
+      choose(selected);
     });
+    const requested = new URLSearchParams(location.search).get('stamp');
+    const initial = editions.find(edition => edition.radio.dataset.stamp === requested);
+    showPreview(initial || editions.find(edition => edition.radio.checked) || editions[0]);
+    if (initial) choose(initial, false);
   }
 
   async function refreshRate(force = false) {
@@ -224,11 +261,7 @@
     }
   }
 
-  const articles = Array.from(document.querySelectorAll('.stamp-item'));
-  articles.forEach(prepareCard);
-  const requested = new URLSearchParams(location.search).get('stamp');
-  const initialStamp = articles.find(article => article.dataset.stamp === requested);
-  if (initialStamp) choose(initialStamp, false);
+  prepareGallery();
   document.querySelectorAll('.method-claim').forEach(row => { row.hidden = false; });
   get('choose-biscuit').addEventListener('click', () => choose(null));
   document.querySelectorAll('[data-biscuit]').forEach(link => {
