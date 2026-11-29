@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Can you crack it? · The Welcoming Committee</title>
 <meta name="description" content="Join Pip and Cocoa by the cottage for six interactive puzzles in astronomy, quantum computing, probability, data and chess.">
-<link rel="stylesheet" href="puzzles.css?v=88fefeabe8">
+<link rel="stylesheet" href="puzzles.css?v=bcaf40d974">
 </head>
 <body>
 <a class="skip" href="#notebook">Skip to trail content</a>
@@ -403,8 +403,8 @@
           <a class="postcard-signature front-signature" href="https://github.com/Kaustubhdalvi" aria-label="@Kaustubhdalvi on GitHub"></a>
         </div>
         <p class="postcard-imprint">
-          <span class="imprint-field"><span class="imprint-label">For</span> <span class="imprint-holder"></span></span>
-          <span class="imprint-field"><span class="imprint-label">Serial</span> <span>assigned on claim</span></span>
+          <span class="imprint-field"><span class="imprint-label">Holder</span> <span class="imprint-holder"></span></span>
+          <span class="imprint-field"><span class="imprint-label">Punch no.</span> <span>assigned on claim</span></span>
         </p>
       </div>
       <div class="postcard-face postcard-reverse" aria-hidden="true" inert>
@@ -515,6 +515,7 @@
     document.getElementById('trail-handle').textContent = handle;
     document.getElementById('claim-handle').textContent = handle;
     for (const holder of reward.querySelectorAll('.imprint-holder')) holder.textContent = handle;
+    reward.querySelector('.postcard-front .postcard-imprint').classList.toggle('long-handle', username.length > 32);
     const signedLookup = document.getElementById('signed-postcard-link');
     if (username) signedLookup.setAttribute('href', 'postcard.html?lookup=' + encodeURIComponent(username));
     else signedLookup.removeAttribute('href');

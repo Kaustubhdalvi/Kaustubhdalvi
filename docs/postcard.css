@@ -50,19 +50,34 @@ header p { margin: 5px 0 0; color: var(--muted); }
 .imprint a { color: inherit; text-decoration-thickness: 1px; text-decoration-color: #75878a; text-underline-offset: .16em; }
 .serial { font: 550 .78rem/1.4 ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: .025em; }
 .front .imprint {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: .38rem 1.25rem;
-  padding-block: .7rem .78rem;
-  border-top: 2px solid #d6b777;
-  box-shadow: inset 0 -1px #93bdcd;
-  background: #20394a;
-  color: #f6f2e7;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  min-height: 28px;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #829d9d;
+  background: #bddde4;
+  color: #193946;
 }
-.front .register-field:last-child { padding-inline-start: 1.35rem; border-inline-start: 1px solid #93bdcd; }
-.front .register-label { color: #c3e3ef; font-size: max(.7rem, 11px); }
-.front .imprint a { text-decoration-color: #93bdcd; }
-.front .serial { font-size: max(.84rem, 13px); font-weight: 600; }
+.front .register-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: .08rem .65rem;
+  padding: .08rem clamp(.45rem, 1.8vw, .9rem);
+}
+.front .register-field > * { min-width: 0; max-width: 100%; }
+.front .register-field:last-child {
+  border-inline-start: 1px dashed #829d9d;
+  background: #f7edd5;
+  text-align: start;
+}
+.front .register-label { color: #2f5969; font: 650 .69rem/1.15 var(--sans); letter-spacing: .09em; white-space: nowrap; }
+.front .register-field:last-child .register-label { color: #554a35; }
+#front-holder { color: #193946; font: 600 clamp(.96rem, 2.8vw, 1.125rem)/1.22 var(--serif); text-decoration-color: #60868c; }
+#front[data-long-holder="true"] #front-holder { font-size: .8125rem; line-height: 1.35; }
+.front .serial { margin-inline-start: auto; font: 500 clamp(.8125rem, 2vw, .9375rem)/1.25 ui-monospace, monospace; letter-spacing: .015em; }
 #viewer { margin-top: 1.5rem; }
 #card-title { margin: 0 0 .8rem; font: 500 clamp(1.6rem, 4vw, 2.2rem)/1.15 var(--serif); }
 #context { margin: 1.25rem 0 .65rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -94,11 +109,9 @@ textarea { width: 100%; font: .88rem/1.4 ui-monospace, monospace; }
   .register-field { grid-template-columns: 4.6rem minmax(0, 1fr); align-items: baseline; column-gap: .3rem; }
   .register-field:last-child { text-align: left; }
 }
-@media screen and (max-width: 44rem) {
-  .front .imprint { grid-template-columns: minmax(0, 1fr); gap: .42rem; padding-block: .65rem .7rem; }
-  .front .register-field:last-child { padding: 0; border: 0; text-align: left; }
-  .front .register-field { display: flex; flex-wrap: wrap; align-items: baseline; gap: .12rem .65rem; }
-  .front .register-field > * { min-width: 0; max-width: 100%; }
+@media screen and (max-width: 30rem) {
+  #front[data-long-holder="true"] .imprint { grid-template-columns: minmax(0, 1fr); }
+  #front[data-long-holder="true"] .register-field:last-child { border-inline-start: 0; border-top: 1px dashed #829d9d; }
 }
 @media (max-width: 620px) {
   dl div { grid-template-columns: 7em 1fr; }
@@ -117,8 +130,11 @@ textarea { width: 100%; font: .88rem/1.4 ui-monospace, monospace; }
   .imprint { padding: 4pt 4.2%; font-size: 9pt; }
   .register-label { font-size: 7pt; }
   .serial { font-size: 8pt; }
-  .front .imprint { padding-block: 5pt; background: white; color: #20394a; border-top: 1.5pt solid #20394a; border-bottom: .75pt solid #20394a; box-shadow: none; }
-  .front .register-label, .front .imprint a { color: #20394a; text-decoration-color: #20394a; }
-  .front .register-field:last-child { border-color: #20394a; }
+  .front .imprint { padding: 0; min-height: 20pt; border-color: #193946; }
+  .front .imprint, .front .register-field:last-child { background: white; }
+  .front .register-field:last-child { border-color: #193946; }
+  .front .register-label, .front .register-field:last-child .register-label, #front-holder { color: #193946; text-decoration-color: #193946; }
+  .front .register-field { padding-block: 2pt; }
+  #front-holder { font-size: 11pt; }
   .front .serial { font-size: 9pt; }
 }

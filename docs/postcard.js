@@ -180,6 +180,7 @@
     get('back-art').src = imageUrls[1];
     get('front-holder').href = 'https://github.com/' + claim.holder.slice(1);
     get('front-holder').textContent = claim.holder;
+    get('front').setAttribute('data-long-holder', String(claim.holder.slice(1).length > 32));
     get('front-serial').textContent = claim.code;
     get('serial').textContent = claim.code;
     const personal = card.layout === 'personalized';
