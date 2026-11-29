@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Can you crack it? · The Welcoming Committee</title>
 <meta name="description" content="Join Pip and Cocoa by the cottage for six interactive puzzles in astronomy, quantum computing, probability, data and chess.">
-<link rel="stylesheet" href="puzzles.css?v=6f94b2ef0d">
+<link rel="stylesheet" href="puzzles.css?v=0902aa1a83">
 </head>
 <body>
 <a class="skip" href="#notebook">Skip to trail content</a>
@@ -66,8 +66,8 @@
           </div>
         </div>
         <div class="postcard-teaser-links">
-          <a id="postcard-shortcut" href="#postcard" hidden>Open your postcard</a>
-          <a id="postcard-lookup" href="postcard.html#lookup">Find my issued postcard</a>
+          <a class="postcard-action" id="postcard-shortcut" href="#postcard" hidden>Open your postcard</a>
+          <a class="postcard-action" id="postcard-lookup" href="postcard.html#lookup">Find my issued postcard</a>
         </div>
       </div>
     </nav>
@@ -420,8 +420,8 @@
     </div>
   </div>
   <div class="postcard-tools">
-    <button type="button" id="postcard-flip" aria-controls="postcard-stage" aria-pressed="false">Flip postcard</button>
-    <a id="claim-postcard" aria-label="Claim my serial on GitHub" aria-describedby="claim-note">Claim my serial</a>
+    <button class="postcard-action" type="button" id="postcard-flip" aria-controls="postcard-stage" aria-pressed="false">Flip postcard</button>
+    <a class="postcard-action" id="claim-postcard" aria-label="Claim my serial on GitHub" aria-describedby="claim-note">Claim my serial</a>
     <span id="postcard-side" role="status">Front</span>
   </div>
   <p class="claim-note" id="claim-note">Submit the public GitHub claim while signed in as <strong id="claim-handle"></strong>. Your signed postcard and permanent serial will appear in that issue.</p>

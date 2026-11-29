@@ -176,12 +176,14 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
 .postcard-teaser strong { display: block; font: 600 1.05rem/1.25 var(--serif); }
 .postcard-teaser p { margin: 3px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.4; }
 .postcard-teaser-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.postcard-teaser-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: .85rem; line-height: 1.35; }
-#postcard-shortcut, #postcard-lookup {
-  padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px;
-  color: var(--ink); background: var(--soft); font-weight: 620; text-decoration: none;
+.postcard-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  appearance: none; block-size: max(44px, 3em); padding: 0 10px;
+  border: 1px solid var(--line-strong); border-radius: 7px;
+  font: 650 .875rem/1.25 var(--sans); text-align: center; text-decoration: none;
 }
-#postcard-lookup { color: var(--selected-text); background: var(--selected); border-color: var(--selected); }
+#postcard-shortcut { color: var(--ink); background: var(--soft); }
+#postcard-lookup, #claim-postcard { color: var(--selected-text); background: var(--selected); border-color: var(--selected); }
 #postcard-shortcut:hover, #postcard-lookup:hover { border-color: var(--link); text-decoration: underline; }
 #postcard-lookup:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
 .awaiting-username .challenge-nav {
@@ -252,7 +254,6 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
   .playing .postcard-teaser strong { font-size: 1rem; }
   .playing .postcard-teaser p { display: none; }
   .playing .postcard-teaser-links { gap: 4px 12px; }
-  .playing .postcard-teaser-links a { font-size: .82rem; }
   .playing .navlink { padding: 5px 6px; column-gap: 6px; }
 }
 @media (max-width: 530px) {
@@ -274,7 +275,7 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
   .playing .postcard-teaser img { width: 28px; height: 28px; }
   .playing .postcard-teaser:has(#postcard-shortcut:not([hidden])) { grid-template-columns: 1fr; }
   .playing .postcard-teaser:has(#postcard-shortcut:not([hidden])) .postcard-teaser-links {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   }
 }
 .route-note {
@@ -331,15 +332,12 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
   margin-top: 12px; color: var(--muted); font-size: .88rem;
 }
 #postcard-flip, #claim-postcard {
-  display: inline-flex; align-items: center; justify-content: center;
-  inline-size: min(7.75rem, calc((100% - 8px) / 2));
-  min-height: 44px; padding: 6px 8px; border-radius: 7px;
-  font: 650 .87rem/1.35 var(--sans); text-align: center;
+  inline-size: min(7.75rem, 100%);
+  padding-inline: 8px;
 }
-#postcard-flip { border: 1px solid var(--line-strong); color: var(--link); background: var(--panel); }
+#postcard-flip { color: var(--link); background: var(--panel); }
 #postcard-flip:hover { background: var(--soft); }
 .claim-note { max-width: 66ch; margin: 12px 0 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
-#claim-postcard { background: var(--selected); color: var(--selected-text); text-decoration: none; }
 #claim-postcard:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .postcard-paper { transition: none; } }
 .pages { min-width: 0; }
