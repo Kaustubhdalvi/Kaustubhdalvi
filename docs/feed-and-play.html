@@ -113,9 +113,9 @@
       .method + .method { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
     }
   </style>
-  <link rel="stylesheet" href="./bowl-shop.css?v=ce45c1e3aebc">
+  <link rel="stylesheet" href="./bowl-shop.css?v=bc727cd9ae10">
   <script defer src="./biscuit-rates.js?v=5f242a01834a"></script>
-  <script defer src="./bowl-shop.js?v=f4b5f471bc12"></script>
+  <script defer src="./bowl-shop.js?v=a63de5d70473"></script>
 </head>
 <body>
   <main id="methods">
@@ -126,11 +126,18 @@
           <h1>Buy the pups a biscuit</h1>
           <p class="status">The Paid bowl is available.</p>
         </div>
-        <a class="price" id="quick-biscuit" href="#checkout">US$1 <small>Send a biscuit ↓</small></a>
+        <a class="price" data-biscuit href="./feed-and-play.html#checkout">US$1 <small>Send a biscuit ↓</small></a>
       </div>
       <img class="yard-art" src="https://raw.githubusercontent.com/Kaustubhdalvi/Kaustubhdalvi/main/assets/pip-guest-yard-hd-still.png" width="1152" height="168" alt="">
     </header>
-    <section class="stamp-shelf" id="stamps" aria-labelledby="stamps-heading">
+    <section class="stamp-shelf" id="stamps" aria-label="Bowl and stamps">
+      <article class="bowl-option" aria-labelledby="bowl-name">
+        <div>
+          <h2 id="bowl-name">The $1 bowl</h2>
+          <p>Send the pups a biscuit. Add a GitHub claim to earn <strong>1 leaderboard point</strong> when your payment is confirmed.</p>
+        </div>
+        <a class="button" id="quick-biscuit" data-biscuit href="./feed-and-play.html#checkout">Choose the $1 bowl</a>
+      </article>
       <div class="shelf-heading">
         <h2 id="stamps-heading">Stamps from the yard</h2>
         <a href="./bowl-stamp.html">Find an issued stamp <span aria-hidden="true">↗</span></a>

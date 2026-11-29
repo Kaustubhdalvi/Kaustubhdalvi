@@ -1,6 +1,22 @@
 body { --paper: #f7ecd4; --post-ink: #223445; --postmark: #835046; }
 main { width: min(calc(100% - 32px), 912px); }
 .stamp-shelf { margin: clamp(28px, 5vw, 48px) 0; padding: 0 clamp(3px, 1vw, 9px); }
+.bowl-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .9rem 1.5rem;
+  margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.bowl-option > div { flex: 1 1 26rem; }
+.bowl-option p { margin-top: .35rem; color: var(--muted); }
+.bowl-option strong { color: var(--ink); }
+.bowl-option .button { min-height: 44px; }
 .shelf-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .45rem 1rem; }
 .shelf-heading > a { font-size: .87rem; }
 .shelf-intro { color: var(--muted); max-width: 66ch; margin: .65rem 0 1.3rem; }

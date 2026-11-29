@@ -231,9 +231,13 @@
   if (initialStamp) choose(initialStamp, false);
   document.querySelectorAll('.method-claim').forEach(row => { row.hidden = false; });
   get('choose-biscuit').addEventListener('click', () => choose(null));
-  get('quick-biscuit').addEventListener('click', event => {
-    event.preventDefault();
-    choose(null);
+  document.querySelectorAll('[data-biscuit]').forEach(link => {
+    link.href = checkoutUrl(null).href;
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      choose(null);
+    });
   });
   for (const method of methods) {
     const field = get(method + '-claim');
