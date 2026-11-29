@@ -323,6 +323,7 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
 .imprint-label { margin-inline-end: .38em; font: 600 .67rem/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
 .postcard-front { align-self: start; }
 .postcard-front .postcard-imprint {
+  --ticket-label-size: .6875rem;
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; gap: 0;
   padding: 0; border: 1px solid #829d9d; overflow: hidden; color: #193946; background: #f7edd5;
 }
@@ -330,11 +331,11 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
   display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 2px .55rem;
   min-width: 0; min-height: 26px; padding: 3px clamp(6px, 2%, 12px);
 }
-.postcard-front .imprint-field:first-child { background: #bddde4; font: 600 .98rem/1.2 var(--serif); }
+.postcard-front .imprint-field:first-child { background: #bddde4; font: 600 var(--ticket-label-size)/1.2 var(--serif); }
 .postcard-front .imprint-field:last-child {
   background: #f7edd5; border-inline-start: 1px dashed #829d9d; font: 500 .81rem/1.3 var(--mono);
 }
-.postcard-front .imprint-label { margin: 0; font-size: .6875rem; white-space: nowrap; }
+.postcard-front .imprint-label { margin: 0; font-size: var(--ticket-label-size); white-space: nowrap; }
 .postcard-front .imprint-field > span { min-width: 0; max-width: 100%; }
 .postcard-front .imprint-field:last-child > :last-child { margin-inline-start: auto; }
 @media (max-width: 30rem) {

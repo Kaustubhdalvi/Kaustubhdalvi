@@ -118,6 +118,7 @@ figcaption{
 figcaption a{color:inherit;text-decoration-thickness:1px;text-decoration-color:#75878a;text-underline-offset:.16em}
 .serial{font:550 .78rem/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.025em}
 #front figcaption{
+  --ticket-label-size:.6875rem;
   grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:stretch;gap:0;min-height:28px;padding:0;
   border:1px solid #829d9d;background:#bddde4;color:#193946
 }
@@ -127,11 +128,11 @@ figcaption a{color:inherit;text-decoration-thickness:1px;text-decoration-color:#
 }
 #front .register-entry:last-child{border-inline-start:1px dashed #829d9d;background:#f7edd5}
 #front .register-entry>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
-#front .register-label{color:#2f5969;font:650 .69rem/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:.09em;white-space:nowrap}
+#front .register-label{color:#2f5969;font:650 var(--ticket-label-size)/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:.09em;white-space:nowrap}
 #front .register-entry:last-child .register-label{color:#554a35}
 #front .serial{margin-inline-start:auto;font:500 clamp(.8125rem,2vw,.9375rem)/1.25 ui-monospace,monospace;letter-spacing:.015em}
-#front figcaption a{color:#193946;font:600 clamp(.96rem,2.8vw,1.125rem)/1.22 "Iowan Old Style",Baskerville,Georgia,serif;text-decoration-color:#60868c}
-#front[data-long-holder="true"] #holder{font-size:.8125rem;line-height:1.35}
+#front figcaption a{color:#193946;font:600 var(--ticket-label-size)/1.22 "Iowan Old Style",Baskerville,Georgia,serif;text-decoration-color:#60868c}
+#front[data-long-holder="true"] #holder{line-height:1.35}
 @media screen and (max-width:540px){
   figcaption{grid-template-columns:minmax(0,1fr);gap:.34rem}
   .register-entry{grid-template-columns:4.6rem minmax(0,1fr);align-items:baseline;column-gap:.3rem}
