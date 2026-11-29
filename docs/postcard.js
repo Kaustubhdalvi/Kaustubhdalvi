@@ -4,7 +4,7 @@
   const project = 'Kaustubhdalvi/Kaustubhdalvi';
   const site = 'https://kaustubhdalvi.github.io/Kaustubhdalvi/';
   const codeFormat = /^YARD-SEND-([1-9]\d{0,15})-[0-9A-F]{12}$/;
-  const loginFormat = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
+  const loginFormat = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
   const assetPaths = ['postcards/send-off-front.jpg', 'postcards/send-off-back.jpg'];
   const get = id => document.getElementById(id);
   const context = get('context');
