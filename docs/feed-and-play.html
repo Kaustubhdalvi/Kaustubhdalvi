@@ -107,7 +107,7 @@
       .method + .method { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
     }
   </style>
-  <link rel="stylesheet" href="./bowl-shop.css?v=ad0228ade15e">
+  <link rel="stylesheet" href="./bowl-shop.css?v=91a1c12b4acc">
   <script defer src="./biscuit-rates.js?v=5f242a01834a"></script>
   <script defer src="./bowl-shop.js?v=06e5f2b02dd0"></script>
 </head>
@@ -117,23 +117,16 @@
     <header class="hero">
       <div class="hero-copy">
         <h1>Buy the pups a biscuit</h1>
+        <a class="button" id="quick-biscuit" data-biscuit href="./feed-and-play.html#checkout" aria-label="Send a $1 biscuit">$1 biscuit</a>
         <p class="status">The Paid bowl is available.</p>
       </div>
       <img class="yard-art" src="https://raw.githubusercontent.com/Kaustubhdalvi/Kaustubhdalvi/main/assets/pip-guest-yard-hd-still.png" width="1152" height="168" alt="">
     </header>
-    <section class="stamp-shelf" id="stamps" aria-label="Bowl and stamps">
-      <article class="bowl-option" aria-labelledby="bowl-name">
-        <div>
-          <h2 id="bowl-name">The $1 bowl</h2>
-          <p>Add a GitHub claim to earn <strong>1 leaderboard point</strong> for a confirmed biscuit.</p>
-        </div>
-        <a class="button" id="quick-biscuit" data-biscuit href="./feed-and-play.html#checkout">Send a $1 biscuit</a>
-      </article>
+    <section class="stamp-shelf" id="stamps" aria-labelledby="stamps-heading">
       <div class="shelf-heading">
         <h2 id="stamps-heading">Stamps from the yard</h2>
-        <a href="./bowl-stamp.html">Find an issued stamp <span aria-hidden="true">↗</span></a>
+        <a class="button stamp-lookup" href="./bowl-stamp.html">Find an issued stamp</a>
       </div>
-      <p class="shelf-intro">A $5 stamp with your GitHub name, ready for your profile. Each confirmed stamp earns <strong>5 leaderboard points</strong>.</p>
       <div class="stamp-gallery">
         <div class="gallery-proof">
           <div id="stamp-previews">
@@ -162,6 +155,7 @@
           <input type="hidden" name="template" value="paid-stamp.yml">
           <fieldset>
             <legend>Choose a design</legend>
+            <p class="shelf-intro">A $5 stamp with your GitHub name, ready for your profile. Each confirmed stamp earns <strong>5 leaderboard points</strong>.</p>
             <div class="design-options">
               <label class="design-option">
                 <input type="radio" name="stamp" data-stamp="first-biscuit" value="First Biscuit" checked>

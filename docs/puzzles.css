@@ -106,6 +106,17 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
 .entry-fields button:hover { text-decoration: underline; text-underline-offset: .18em; }
 .trail-account p[role="alert"]:empty { display: none; }
 .trail-account p[role="alert"] { color: var(--ink); }
+.awaiting-username #trail-entry { max-width: 19rem; }
+.awaiting-username #trail-entry label { display: block; font-size: .85rem; line-height: 1.35; }
+.awaiting-username .entry-fields { gap: 0; margin-top: 4px; }
+.awaiting-username .entry-fields input {
+  padding-inline: 10px; border-inline-end: 0; border-radius: 6px 0 0 6px; line-height: 1.25;
+}
+.awaiting-username .entry-fields button {
+  padding-inline: 11px; border-color: var(--selected); border-radius: 0 6px 6px 0; font-size: .86rem; line-height: 1.25;
+}
+.awaiting-username .entry-fields :focus-visible { position: relative; z-index: 1; }
+.awaiting-username #username-hint { margin-top: 4px; font-size: .8rem; line-height: 1.35; }
 #trail-account-summary { overflow-wrap: anywhere; font-size: .86rem; color: var(--muted); }
 #trail-account-summary strong { color: var(--ink); }
 #edit-username {
