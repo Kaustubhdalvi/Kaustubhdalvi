@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Look up an issued stamp from The Welcoming Committee by its serial or GitHub claim number.">
+  <title>Find a yard stamp · The Welcoming Committee</title>
+  <link rel="stylesheet" href="bowl-stamp.css?v=1684fed6728d">
+  <script src="bowl-stamp.js?v=48cbeef853e9" defer></script>
+</head>
+<body>
+  <main>
+    <a class="back-link" href="feed-and-play.html#stamps">← Back to the yard stamps</a>
+    <header>
+      <h1>Find a yard stamp</h1>
+      <p>Enter the serial printed on your stamp or the number of your GitHub claim.</p>
+    </header>
+    <form action="bowl-stamp.html" method="get" role="search">
+      <label for="claim">Stamp serial or claim number</label>
+      <div class="search">
+        <input id="claim" name="claim" required maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="YARD-STAMP-123 or 123">
+        <button type="submit">Find stamp</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="stamp" aria-labelledby="stamp-title" hidden>
+      <h2 id="stamp-title"></h2>
+      <div class="stamp-stage">
+        <div class="face" id="stamp-front"><img id="front-art" width="360" height="536" alt=""></div>
+        <div class="face" id="stamp-back" hidden><img id="back-art" width="360" height="536" alt=""></div>
+      </div>
+      <p class="attribution">
+        <span>Issued to <a id="holder"></a></span> <span aria-hidden="true">·</span> <span>From <a id="issuer"></a></span>
+      </p>
+      <p class="serial"><a id="serial" title="Open the public GitHub claim"></a> · <time id="issued-at"></time> · <a id="registry-link">Registry record</a></p>
+      <div class="actions">
+        <button type="button" id="flip" aria-controls="stamp-front stamp-back">See reverse</button>
+        <button type="button" id="copy-readme">Copy for GitHub</button>
+      </div>
+      <div class="secondary-actions">
+        <button type="button" id="copy-link">Copy stamp link</button>
+        <a id="download-front" download>Download front</a>
+        <a id="download-back" download>Download reverse</a>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <div id="manual-copy" hidden>
+        <label for="clipboard-text" id="copy-label">Copy this text</label>
+        <textarea id="clipboard-text" rows="5" readonly></textarea>
+      </div>
+    </section>
+    <noscript><p>Enable JavaScript to check the public issue record and display your stamp.</p></noscript>
+  </main>
+</body>
+</html>

@@ -79,18 +79,12 @@
   }
 
   async function fetchRecord(path) {
-    try {
-      const raw = await publicFile('https://raw.githubusercontent.com/' + project + '/main/' + path);
-      return await parseRecord(raw);
-    } catch (error) {
-      if (error instanceof InvalidRecord) throw error;
-      // The Contents API can see freshly issued records before the raw-file cache.
-      const reply = await fetch('https://api.github.com/repos/' + project + '/contents/' + path + '?ref=main',
-        { cache: 'no-cache', headers: { Accept: 'application/vnd.github.raw+json' } });
-      if (reply.status === 404) throw new MissingRecord('No issued postcard was found. If you just claimed one, wait for the link in your claim.');
-      if (!reply.ok) throw new Error('Registry unavailable');
-      return await parseRecord(reply);
-    }
+    // A cached raw file can still contain the signature of a retired or superseded award.
+    const url = 'https://api.github.com/repos/' + project + '/contents/' + path + '?ref=main&check=' + Date.now();
+    const reply = await fetch(url, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
+    if (reply.status === 404) throw new MissingRecord('No issued postcard was found. If you just claimed one, wait for the link in your claim.');
+    if (!reply.ok) throw new Error('Registry unavailable');
+    return await parseRecord(reply);
   }
 
   async function issuerKey(keyText) {
@@ -128,6 +122,9 @@
 
   async function currentEdition(id, expectedCode) {
     const original = await fetchRecord('postcards/records/' + id + '.json');
+    if (Number.isSafeInteger(original?.retiredThroughIssue) && original.retiredThroughIssue > 0) {
+      throw new MissingRecord('This account has no current puzzle postcard.');
+    }
     const keyText = await (await publicFile('postcards/issuer-public.pem')).text();
     const key = await issuerKey(keyText);
     const claim = await signedClaim(original, key);
@@ -193,7 +190,8 @@
     get('greeting').style.setProperty('--greeting-size', Math.min(3.5, 148 / greeting.length) + 'cqw');
     get('back-art').alt = 'From the first star to the final checkmate, you made it. Cocoa saved this little boat for you. From the yard, ' +
       (personal ? 'Kaustubh Dalvi.' : '@Kaustubhdalvi.');
-    get('back-holder').textContent = personal ? 'Issued to ' + claim.holder : greeting;
+    get('back-holder-label').textContent = personal ? 'Issued to' : 'Dear';
+    get('back-holder').textContent = personal ? claim.holder : claim.holder + ',';
     get('signed-solver').textContent = claim.holder;
     get('account-id').textContent = '#' + claim.holderId;
     get('account-id').href = 'https://api.github.com/user/' + claim.holderId;

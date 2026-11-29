@@ -1,9 +1,14 @@
-# Confirm a paid biscuit
+# Confirm a paid biscuit or yard stamp
 
-Each completed $1 USD payment, or its displayed INR equivalent, earns the visitor one point after you match it to an opted-in GitHub claim. Paid points are independent of the shared free visit.
+Each settled payment earns credit after you match it to an opted-in GitHub claim. The shared free visit has its own 12-hour timer.
 
-1. Open the visitor’s **Claim a biscuit point** issue. Match its number to the payment note. If the visitor paid without a note, use the reference they sent privately to locate the transaction, then match the request to the payer shown in your account. For PayPal, for example, the payer can confirm their claim number from the email address on the transaction.
-2. Check the incoming payment in your own PayPal account or UPI bank history. Confirm the recipient, completed status, currency and gross amount. Use **$1.00 USD** for PayPal and the INR amount quoted when the visitor paid for UPI. Use the transaction ID from your account for PayPal or the bank’s UPI reference number (UTR/RRN) for UPI.
+| Claim | Price | On confirmation |
+| --- | --- | --- |
+| Claim a biscuit point | USD 1.00 or its quoted INR equivalent | One leaderboard point |
+| Claim a yard stamp | USD 5.00 or its quoted INR equivalent | The selected personal stamp and five leaderboard points |
+
+1. Open the visitor’s claim. For a stamp, check the selected edition. Match the claim number to the **Stamp #123** or **Biscuit #123** payment note. If the visitor paid without a note, use the reference they sent privately to locate the transaction, then match the request to the payer shown in your account. For PayPal, the payer can confirm their claim number from the email address on the transaction.
+2. Check the incoming payment in your own PayPal account or UPI bank history. Confirm the recipient, completed status, currency and gross amount. Use the merchant transaction ID from that account for PayPal or the bank’s UPI reference (UTR/RRN) for UPI.
 3. From the profile repository, sign in to the GitHub CLI as the repository owner. Run the appropriate command, replacing `123` with the claim number.
 
    ```sh
@@ -14,7 +19,10 @@ Each completed $1 USD payment, or its displayed INR equivalent, earns the visito
    python3 scripts/confirm_biscuit.py 123 upi
    ```
 
-4. Enter the transaction reference at the private prompt. The command records a keyed fingerprint of the reference in the repository. GitHub Actions refreshes the profile leaderboard after the record is saved. Repeating the confirmation for the same payment earns no further points.
+4. Enter the transaction reference at the private prompt. Check the edition and GitHub username displayed by the command, then enter the settled gross amount with its currency, such as `USD 5.00`. For a UPI stamp, enter the bank payment date and the ECB reference date from checkout. The stamp payment note includes that reference date. For a missing note, the visitor can supply it privately. The command recomputes the INR price using the historical checkout rate. If the rate cannot be confirmed, retry when the rate service is available. For a $1 UPI biscuit, enter its verified original INR checkout total. Older biscuit claims do not require a quote date.
+5. A stamp confirmation publishes both sides of the personalized stamp, its verification record and the ledger credit in one commit. Share the public link printed for the buyer, such as [the stamp for claim #123](https://kaustubhdalvi.github.io/Kaustubhdalvi/bowl-stamp.html?claim=123). GitHub Actions refreshes the profile leaderboard after the ledger changes. One stamp claim covers one payment. A second purchase needs its own claim.
+
+Each settled transaction has one keyed fingerprint across both product types. If a confirmation is interrupted, rerun it with the same reference. A completed confirmation returns its existing result. Only the fingerprint, GitHub claim identity and stamp edition are recorded in the payment ledger.
 
 ### Move to another computer
 

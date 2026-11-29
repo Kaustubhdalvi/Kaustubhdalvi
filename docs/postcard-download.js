@@ -46,7 +46,8 @@
       get('holder').textContent = claim.holder;
       get('holder').href = 'https://github.com/' + claim.holder.slice(1);
       const greeting = 'Dear ' + claim.holder + ',';
-      get('back-holder').textContent = claim.artVersion === 2 ? 'Issued to ' + claim.holder : greeting;
+      get('back-label').textContent = claim.artVersion === 2 ? 'Issued to' : 'Dear';
+      get('back-holder').textContent = claim.artVersion === 2 ? claim.holder : claim.holder + ',';
       if (claim.artVersion === 2) {
         get('greeting').textContent = greeting;
         get('back-image').alt = greeting + ' From the first star to the final checkmate, you made it. Cocoa saved this little boat for you. From the yard, Kaustubh Dalvi.';
@@ -105,28 +106,48 @@ figure{margin:.8rem 0;overflow:hidden;background:#eef0e7;border:1px solid #9cadb
 .art{position:relative}.issuer{position:absolute;right:2.9%;bottom:4.1%;width:16%;height:7.5%}img{width:100%;display:block;height:auto;aspect-ratio:2/1}
 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #greeting{fill:#173749;font:italic 46px Georgia,serif}
-figcaption{background:#edeee4;color:#163247;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.25rem 1rem;padding:.55rem 3.8%;border-top:1px solid #9aa8a5;font:italic 500 .94rem/1.25 Georgia,serif}
-figcaption>*{min-width:0;max-width:100%;overflow-wrap:anywhere}figcaption a{color:inherit}.serial{font:600 .76rem/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+figcaption{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);align-items:end;gap:.25rem 1.25rem;
+  padding:.6rem 4.2% .65rem;border-top:1px dotted #899c9b;color:#213b48;background:#f5f3e9;
+  font:500 1rem/1.25 Georgia,serif
+}
+.register-entry{display:grid;min-width:0;gap:.18rem;overflow-wrap:anywhere}
+.register-entry:last-child{text-align:right}
+.register-label{color:#4c6067;font:600 .64rem/1.2 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}
+figcaption a{color:inherit;text-decoration-thickness:1px;text-decoration-color:#75878a;text-underline-offset:.16em}
+.serial{font:550 .78rem/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.025em}
+@media screen and (max-width:540px){
+  figcaption{grid-template-columns:minmax(0,1fr);gap:.34rem}
+  .register-entry{grid-template-columns:4.6rem minmax(0,1fr);align-items:baseline;column-gap:.3rem}
+  .register-entry:last-child{text-align:left}
+}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem}
 button{background:#193b50;color:#f3f7f8;font:600 .9rem/1.2 system-ui,sans-serif;border:1px solid #193b50;border-radius:5px;min-height:42px;padding:.5rem 1rem;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #bf812e;outline-offset:3px}
 footer{margin:1.3rem 0;font-size:.9rem} [hidden]{display:none!important}
-@media (prefers-color-scheme:dark){:root{background:#101f2c;color:#f4f1df}p{color:#b5ccd8}a{color:#abe0f0}figcaption a{color:#183346}}
+@media (prefers-color-scheme:dark){:root{background:#101f2c;color:#f4f1df}p{color:#b5ccd8}a{color:#abe0f0}figcaption a{color:#213b48}}
 @media print{
   @page{margin:12mm}main{width:min(100%,155mm);margin:0 auto}
   :root,p,footer a{background:white;color:#152d3d}h1{font-size:18pt}p,footer{font-size:9pt}
   #card:not([hidden]) figure[hidden]{display:block!important}figure{break-inside:avoid}
-  .actions{display:none}.serial{font-size:7pt}footer{margin:.5rem 0}
+  figcaption{padding:4pt 4.2%;font-size:9pt}.register-label{font-size:7pt}
+  .actions{display:none}.serial{font-size:8pt}footer{margin:.5rem 0}
 }
 </style></head><body><main><h1>The Little Send-Off</h1>
 <p id="status" role="status">Checking the saved signature and artwork…</p>
 <noscript><p>Enable JavaScript to verify this file, or open the official record.</p></noscript>
 <div id="card" hidden>
   <figure id="front"><div class="art"><img id="front-image" alt="Cocoa watches a paper boat sail past the cottage. Six of six puzzles solved."><a class="issuer" href="https://github.com/Kaustubhdalvi" aria-label="Visit the issuer @Kaustubhdalvi on GitHub"></a></div>
-    <figcaption><span>Earned by <a id="holder"></a></span><span class="serial">No. <span id="front-serial"></span></span></figcaption></figure>
+    <figcaption>
+      <span class="register-entry"><span class="register-label">Earned by</span> <a id="holder"></a></span>
+      <span class="register-entry"><span class="register-label">Serial</span> <span class="serial" id="front-serial"></span></span>
+    </figcaption></figure>
   <figure id="back" hidden><div class="art"><img id="back-image" alt="A handwritten note from Cocoa’s yard, beside a paper boat stamp.">
     <svg viewBox="0 0 1600 800" aria-hidden="true"><text id="greeting" x="67" y="320"></text></svg></div>
-    <figcaption><span id="back-holder"></span><a id="back-serial" class="serial" aria-label="Verify this postcard by its serial"></a></figcaption></figure>
+    <figcaption>
+      <span class="register-entry"><span class="register-label" id="back-label"></span> <span id="back-holder"></span></span>
+      <span class="register-entry"><span class="register-label">Serial</span> <a id="back-serial" class="serial" title="Verify this serial in the official record"></a></span>
+    </figcaption></figure>
   <div class="actions"><button type="button" id="flip">Turn postcard over</button><button type="button" id="print">Print both sides</button></div>
 </div>
 <footer><a id="official" href="${permalink}">Check the official issuer’s record ↗</a></footer></main>

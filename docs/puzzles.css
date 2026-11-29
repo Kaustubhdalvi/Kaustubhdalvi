@@ -157,32 +157,51 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
 }
 .navlink[aria-current="step"] .trail-state { color: var(--link); font-weight: 650; }
 .postcard-teaser {
-  display: flex; align-items: center; gap: 10px; margin-top: 16px;
+  display: grid; gap: 8px; margin-top: 16px;
   padding: 14px 4px 2px; border-top: 1px dashed var(--line-strong);
 }
+.postcard-teaser-heading { display: flex; align-items: center; gap: 11px; }
 .postcard-teaser img { flex: none; border-radius: 2px; transform: rotate(-5deg); }
 .postcard-teaser strong { display: block; font: 600 1.05rem/1.25 var(--serif); }
-.postcard-teaser p, .postcard-teaser a { margin: 3px 0 0; font-size: .84rem; line-height: 1.4; }
-.postcard-teaser p { color: var(--muted); }
-.postcard-teaser a { display: block; width: fit-content; padding-block: 4px; }
+.postcard-teaser p { margin: 3px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.4; }
+.postcard-teaser-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.postcard-teaser-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: .85rem; line-height: 1.35; }
+#postcard-shortcut {
+  padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px;
+  color: var(--ink); background: var(--soft); font-weight: 620; text-decoration: none;
+}
+#postcard-shortcut:hover { border-color: var(--link); text-decoration: underline; }
 .awaiting-username .challenge-nav {
   grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr);
-  gap: clamp(24px, 5vw, 68px); align-items: start;
+  gap: clamp(14px, 2.4vw, 24px); align-items: start;
 }
+.awaiting-username .trail-itinerary {
+  min-width: 0; padding: 16px 20px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel);
+}
+.awaiting-username .trail-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.awaiting-username #trail-count { margin: 0; }
 .awaiting-username .trail-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px;
   border: 0; margin: 12px 0 0; padding: 0;
 }
+.awaiting-username .trail-list li { border-top: 1px solid var(--border); }
 .awaiting-username .navlink {
-  grid-template-columns: auto 1fr; gap: 7px; padding: 4px 0; min-height: 29px;
+  grid-template-columns: 2.25ch minmax(0, 1fr); gap: 10px; padding: 7px 0; min-height: 39px;
   color: var(--ink); background: transparent; border: 0;
 }
-.awaiting-username .trail-marker { width: auto; height: auto; color: var(--muted); border: 0; background: none; }
+.awaiting-username .trail-marker {
+  justify-self: start; width: auto; height: auto; color: var(--muted); border: 0; background: none;
+  font-variant-numeric: tabular-nums;
+}
+.awaiting-username .navlink[data-solved=true] .trail-marker { color: var(--link); }
 .awaiting-username .trail-label { font-weight: 500; }
 .awaiting-username .trail-state { display: none; }
+.awaiting-username .navlink[data-solved=true] .trail-state {
+  display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
 .awaiting-username .postcard-teaser {
   margin: 0; padding: 15px 20px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel);
-  gap: 16px; align-self: start;
+  gap: 5px; align-self: start;
 }
 .awaiting-username .postcard-teaser img { width: 58px; height: 58px; }
 @media (max-width: 760px) {
@@ -193,8 +212,9 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
   .intro-scene { margin-top: 7px; }
   .trail-account { max-width: 26rem; }
   .awaiting-username .challenge-nav { grid-template-columns: 1fr; gap: 17px; }
+  .awaiting-username .trail-list { grid-template-columns: 1fr; }
   .awaiting-username .postcard-teaser { order: -1; }
-  .playing .challenge-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 8px; }
+  .playing .challenge-nav { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
   .playing .trail-itinerary { display: contents; }
   .playing .trail-heading { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; }
   .playing .nav-title, .playing .trail-itinerary:not(.expanded) .trail-list { display: none; }
@@ -206,9 +226,16 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
   #trail-toggle[aria-expanded=true]::after { transform: translateY(2px) rotate(225deg); }
   .playing #trail-count { margin: 0; font-size: .78rem; }
   .playing .trail-list { grid-area: 2 / 1 / 3 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .playing .postcard-teaser { grid-area: 1 / 2; display: block; padding: 0; margin: 0; border: 0; }
-  .playing .postcard-teaser img, .playing .postcard-teaser strong, .playing .postcard-teaser p { display: none; }
-  .playing .postcard-teaser a { margin: 1px 0 0 auto; font-size: .8rem; }
+  .playing .postcard-teaser {
+    grid-area: 3 / 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 4px 10px; margin: 4px 0 0; padding: 7px 0 0; border-top: 1px solid var(--border);
+  }
+  .playing .postcard-teaser-heading { gap: 8px; }
+  .playing .postcard-teaser img { width: 32px; height: 32px; }
+  .playing .postcard-teaser strong { font-size: 1rem; }
+  .playing .postcard-teaser p { display: none; }
+  .playing .postcard-teaser-links { gap: 4px 12px; }
+  .playing .postcard-teaser-links a { font-size: .82rem; }
   .playing .navlink { padding: 5px 6px; column-gap: 6px; }
 }
 @media (max-width: 530px) {
@@ -217,11 +244,21 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
   .intro-copy { padding: 20px 16px 0; }
   .intro-description { font-size: .92rem; }
   .intro-scene img { max-height: 80px; object-fit: cover; object-position: center; }
-  .playing .trail-list, .awaiting-username .trail-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .playing .trail-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .awaiting-username .trail-itinerary { padding: 14px; }
   .playing .trail-state { font-size: .72rem; }
   .playing .trail-marker { width: 1.25rem; height: 1.25rem; }
   .awaiting-username .postcard-teaser { padding: 11px 14px; }
   .awaiting-username .postcard-teaser img { width: 42px; height: 42px; }
+}
+@media (max-width: 360px) {
+  .playing .postcard-teaser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px 8px; }
+  .playing .postcard-teaser-heading { gap: 6px; }
+  .playing .postcard-teaser img { width: 28px; height: 28px; }
+  .playing .postcard-teaser:has(#postcard-shortcut:not([hidden])) { grid-template-columns: 1fr; }
+  .playing .postcard-teaser:has(#postcard-shortcut:not([hidden])) .postcard-teaser-links {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .route-note {
   margin: 0 0 10px;
@@ -259,9 +296,12 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.8rem); }
   font: italic var(--greeting-size, 3.5cqw)/1.05 var(--serif); color: #223749; overflow-wrap: anywhere;
 }
 .postcard-imprint {
-  margin: 0; padding: 6px 4.2%; border-top: 1px solid #a7b4b0; border-radius: 0 0 3px 3px;
-  color: #294253; background: #e6ece5; font: .75rem/1.4 var(--mono);
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 18px;
+  margin: 0; padding: 9px 4.2%; border-top: 1px dotted #899c9b; border-radius: 0 0 3px 3px;
+  color: #213b48; background: #f5f2e7; font: .9rem/1.35 var(--serif);
 }
+.imprint-field { max-width: 100%; overflow-wrap: anywhere; }
+.imprint-label { margin-inline-end: .38em; font: 600 .67rem/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
 .postcard-signature { position: absolute; display: block; border-radius: 2px; }
 .front-signature { right: 2.6%; bottom: 4.4%; width: 16%; height: 7%; color: #fff6df; }
 .postcard-signature:hover { box-shadow: 0 0 0 1px currentColor; }

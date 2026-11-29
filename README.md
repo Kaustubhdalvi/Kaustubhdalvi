@@ -37,8 +37,7 @@ I’m also exploring which parts of a complex task benefit from a **specialist m
 
 <!-- community:start -->
 
-**Reader’s pick**<br>
-*[Testing 1](https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/5)* by Test, picked by [@Kaustubhdalvi](https://github.com/Kaustubhdalvi)<br>
+**Readers’ picks**<br>
 [Recommend a research paper or book ↗](https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=book.yml)
 
 <!-- community:end -->

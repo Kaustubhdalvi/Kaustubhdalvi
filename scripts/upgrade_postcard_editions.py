@@ -9,7 +9,7 @@ import re
 import time
 from urllib.error import HTTPError, URLError
 
-from issue_postcard import ART, REPO, GitHub, issued_code, signature
+from issue_postcard import ART, REPO, GitHub, issued_code, retired_through, signature
 
 
 def accounts(api):
@@ -111,6 +111,9 @@ def upgrade(api):
     counts = Counter()
     for uid, blob_sha in accounts(api):
         original = read_envelope(api.request(f"/repos/{REPO}/git/blobs/{blob_sha}"))
+        if retired_through(original) is not None:
+            print(f"Account {uid}: skipping retired postcard.")
+            continue
         status = add_companion(api, uid, verified_claim(original, uid), artwork)
         counts[status] += 1
         print(f"Account {uid}: {status}.")

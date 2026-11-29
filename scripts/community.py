@@ -11,6 +11,7 @@ import sys
 import unicodedata
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
+from bowl_stamp_art import EDITIONS
 
 START = "<!-- community:start -->"
 END = "<!-- community:end -->"
@@ -18,11 +19,15 @@ FEED = "Feed the profile puppies"
 VISIT = "Record a feed & play visit"
 BOOK = "Suggest a book for the bookshelf"
 READING_PICK = "Recommend a research paper or book"
+# Archived from the profile; the original suggestion remains in GitHub issues.
+ARCHIVED_READING_PICK_IDS = {"I_kwDOGewqxM8AAAABivE4yA"}  # Testing 1, issue #5
 EXTRA = "Request an extra meal for the profile puppies"
 EXTRA_CONFIRMATION = re.compile(r"Confirm extra meal #([1-9][0-9]{0,14})")
 EXTRA_CONSENT = "- [x] List my GitHub username for this extra meal once the owner verifies it."
 BISCUIT = "Claim a biscuit point"
 BISCUIT_CONSENT = "- [x] Credit my GitHub username on the public leaderboard for this payment."
+STAMP = "Claim a yard stamp"
+STAMP_CONSENT = "- [x] Issue this stamp to my GitHub username and credit five points on the public leaderboard for this payment."
 BISCUIT_LEDGER = ".github/biscuit-payments.json"
 FEED_CONSENT = "- [x] Credit my GitHub username on the public feeding leaderboard if this meal is accepted."
 VISIT_CONSENT = "- [x] List my GitHub username on the garden leaderboard for this visit."
@@ -207,10 +212,18 @@ def biscuit_claim(issue):
     author = issue.get("author") or {}
     renames = issue["timelineItems"]["nodes"]
     title = renames[0]["previousTitle"] if renames else issue["title"]
-    if (title == BISCUIT and not issue["transfers"]["totalCount"]
-            and author.get("__typename") == "User" and author.get("id") and issue.get("id")
-            and has_consent((issue.get("body") or "").replace("\r\n", "\n"), "Leaderboard credit", BISCUIT_CONSENT)):
-        return (issue["number"], issue["id"], author["id"])
+    if (issue["transfers"]["totalCount"] or author.get("__typename") != "User"
+            or not author.get("id") or not issue.get("id")):
+        return None
+    body = (issue.get("body") or "").replace("\r\n", "\n")
+    identity = (issue["number"], issue["id"], author["id"])
+    if title == BISCUIT and has_consent(body, "Leaderboard credit", BISCUIT_CONSENT):
+        return identity
+    if title == STAMP and has_consent(body, "Stamp and leaderboard credit", STAMP_CONSENT):
+        selected = form_field(body, "Stamp design")
+        for edition, label in EDITIONS.items():
+            if selected == label:
+                return (*identity, edition)
     return None
 
 
@@ -224,12 +237,18 @@ def biscuit_counts(ledger):
         if not isinstance(tag, str) or not re.fullmatch(r"[0-9a-f]{64}", tag):
             raise ValueError("Invalid biscuit payment ledger key.")
     counts = Counter()
+    stamps = set()
     for fingerprint, claim in receipts.items():
-        if (not re.fullmatch(r"[0-9a-f]{64}", fingerprint) or not isinstance(claim, list) or len(claim) != 3
+        if (not re.fullmatch(r"[0-9a-f]{64}", fingerprint) or not isinstance(claim, list) or len(claim) not in (3, 4)
                 or type(claim[0]) is not int or claim[0] < 1
                 or not all(isinstance(value, str) and value for value in claim[1:])):
             raise ValueError("Invalid biscuit payment ledger entry.")
-        counts[tuple(claim)] += 1
+        stamp = len(claim) == 4
+        if stamp:
+            if claim[3] not in EDITIONS or claim[0] in stamps:
+                raise ValueError("Invalid or duplicate confirmed stamp claim.")
+            stamps.add(claim[0])
+        counts[tuple(claim)] += 5 if stamp else 1
     return counts
 
 
@@ -305,8 +324,9 @@ def build_community(issues, repository, extra_meals=False, events=None, guestboo
             first_meal.setdefault(user_id, order)
             last = (when, number, user_id)
             record_meal(events, "free", number, number, when, choice, record if is_comment else None)
-        elif original == BISCUIT and biscuit_payments:
-            points = biscuit_payments.get(biscuit_claim(record), 0)
+        elif original in (BISCUIT, STAMP) and biscuit_payments:
+            claim = biscuit_claim(record)
+            points = biscuit_payments.get(claim, 0)
             if points:
                 extras[user_id] += points
                 first_meal.setdefault(user_id, order)
@@ -325,7 +345,7 @@ def build_community(issues, repository, extra_meals=False, events=None, guestboo
                     record_meal(events, "extra", request_number, number, when, choice)
                     extras[recipient] += 1
                     first_meal.setdefault(recipient, order)
-        if original in (BOOK, READING_PICK):
+        if original in (BOOK, READING_PICK) and record.get("id") not in ARCHIVED_READING_PICK_IDS:
             title_label, author_label, credit_label = (
                 ("Book title", "Book author", "Bookshelf credit") if original == BOOK
                 else ("Title", "Author or authors", "Profile credit")
@@ -338,7 +358,7 @@ def build_community(issues, repository, extra_meals=False, events=None, guestboo
 
     issue_url = "https://github.com/{}/issues/".format(repository)
     book_form = "https://github.com/{}/issues/new?template=book.yml".format(repository)
-    heading = "Readers’ picks" if len(books) > 1 else "Reader’s pick"
+    heading = "Reader’s pick" if len(books) == 1 else "Readers’ picks"
     lines = [START, "", f"**{heading}**<br>"]
     for number, person, title, author in reversed(books[-3:]):
         byline = f" by {author}" if author else ""

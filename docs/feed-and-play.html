@@ -113,7 +113,9 @@
       .method + .method { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
     }
   </style>
-  <script defer src="./biscuit-rates.js"></script>
+  <link rel="stylesheet" href="./bowl-shop.css?v=ce45c1e3aebc">
+  <script defer src="./biscuit-rates.js?v=5f242a01834a"></script>
+  <script defer src="./bowl-shop.js?v=f4b5f471bc12"></script>
 </head>
 <body>
   <main id="methods">
@@ -124,25 +126,90 @@
           <h1>Buy the pups a biscuit</h1>
           <p class="status">The Paid bowl is available.</p>
         </div>
-        <p class="price">$1.00 <small>USD</small></p>
+        <a class="price" id="quick-biscuit" href="#checkout">US$1 <small>Send a biscuit ↓</small></a>
       </div>
       <img class="yard-art" src="https://raw.githubusercontent.com/Kaustubhdalvi/Kaustubhdalvi/main/assets/pip-guest-yard-hd-still.png" width="1152" height="168" alt="">
     </header>
-    <section class="panel" aria-labelledby="payment-heading">
-      <h2 id="payment-heading">Send a biscuit</h2>
+    <section class="stamp-shelf" id="stamps" aria-labelledby="stamps-heading">
+      <div class="shelf-heading">
+        <h2 id="stamps-heading">Stamps from the yard</h2>
+        <a href="./bowl-stamp.html">Find an issued stamp <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="shelf-intro">Collect a little piece of the yard for your GitHub profile. Each US$5 purchase earns a personalized stamp and <strong>5 leaderboard points</strong> once Kaustubh confirms the payment.</p>
+      <div class="stamp-grid">
+        <article class="stamp-item" data-stamp="first-biscuit" aria-labelledby="first-biscuit-name">
+          <div class="stamp-stage" id="first-biscuit-preview">
+            <div class="stamp-face stamp-front"><img src="./stamps/first-biscuit.jpg" alt="A spaniel carries a biscuit above its bowl in a golden engraving." width="400" height="500" decoding="async"></div>
+          </div>
+          <div class="stamp-caption">
+            <h3 id="first-biscuit-name">First Biscuit</h3>
+            <button type="button" class="stamp-flip" aria-label="Flip First Biscuit" aria-controls="first-biscuit-preview" aria-pressed="false" hidden>Flip</button>
+          </div>
+          <a class="stamp-choose" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-stamp.yml&amp;stamp=First%20Biscuit" aria-label="Choose First Biscuit for US$5">Choose stamp <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="stamp-item" data-stamp="bowl-for-two" aria-labelledby="bowl-for-two-name">
+          <div class="stamp-stage" id="bowl-for-two-preview">
+            <div class="stamp-face stamp-front"><img src="./stamps/bowl-for-two.jpg" alt="Two puppies share a bowl beneath leafy branches in teal ink." width="400" height="500" decoding="async"></div>
+          </div>
+          <div class="stamp-caption">
+            <h3 id="bowl-for-two-name">A Bowl for Two</h3>
+            <button type="button" class="stamp-flip" aria-label="Flip A Bowl for Two" aria-controls="bowl-for-two-preview" aria-pressed="false" hidden>Flip</button>
+          </div>
+          <a class="stamp-choose" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-stamp.yml&amp;stamp=A%20Bowl%20for%20Two" aria-label="Choose A Bowl for Two for US$5">Choose stamp <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="stamp-item" data-stamp="last-light" aria-labelledby="last-light-name">
+          <div class="stamp-stage" id="last-light-preview">
+            <div class="stamp-face stamp-front"><img src="./stamps/last-light.jpg" alt="A puppy watches the stars beside a warmly lit cottage." width="400" height="500" decoding="async"></div>
+          </div>
+          <div class="stamp-caption">
+            <h3 id="last-light-name">Last Light</h3>
+            <button type="button" class="stamp-flip" aria-label="Flip Last Light" aria-controls="last-light-preview" aria-pressed="false" hidden>Flip</button>
+          </div>
+          <a class="stamp-choose" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-stamp.yml&amp;stamp=Last%20Light" aria-label="Choose Last Light for US$5">Choose stamp <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <template id="stamp-back-template">
+        <div class="stamp-face stamp-back" aria-hidden="true" inert>
+          <div class="stamp-paper">
+            <div class="stamp-cancel" aria-hidden="true"><span>Yard<br>Post</span></div>
+            <div class="stamp-correspondence">
+              <p class="stamp-label">Collector preview</p>
+              <p class="stamp-holder">Your GitHub name</p>
+              <p class="stamp-label">Issued by</p>
+              <a class="stamp-issuer" href="https://github.com/Kaustubhdalvi">@Kaustubhdalvi</a>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+    <section class="panel checkout" id="checkout" aria-labelledby="payment-heading">
+      <div class="shelf-heading">
+        <h2 id="payment-heading" tabindex="-1">Send a biscuit</h2>
+        <button id="choose-biscuit" type="button" class="text-button" hidden>Switch to the $1 biscuit</button>
+      </div>
       <div class="claim">
-        <a class="claim-link" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-biscuit.yml" target="_blank" rel="noopener">Open a biscuit claim ↗</a>
-        <p>For leaderboard credit, open a claim on GitHub, then add its number to your payment note (for example, <strong>Biscuit #123</strong>). Each $1 payment Kaustubh verifies earns your GitHub username <strong>1 point</strong>.</p>
+        <a id="payment-claim" class="claim-link" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-biscuit.yml" target="_blank" rel="noopener">Open a biscuit claim ↗</a>
+        <p id="claim-instructions">For leaderboard credit, open a GitHub claim and put <strong>Biscuit #123</strong> in your payment note, using your own claim number. Each confirmed US$1 biscuit earns <strong>1 point</strong>.</p>
       </div>
       <div class="method-grid">
         <div class="method">
           <h3>PayPal</h3>
-          <p class="amount">$1.00 USD</p>
+          <p class="amount" id="paypal-amount">$1.00 USD</p>
           <p class="address" id="paypal-address">kaustubhdalvi.20@gmail.com</p>
           <p class="note">Use this email in PayPal’s Send &amp; Request.</p>
+          <div class="method-claim" hidden>
+            <label class="claim-number" for="paypal-claim"><span class="claim-label">GitHub claim # (optional)</span>
+              <input id="paypal-claim" type="text" inputmode="numeric" maxlength="10" pattern="[1-9][0-9]{0,9}" placeholder="e.g. 123" aria-describedby="paypal-claim-status">
+            </label>
+            <button type="button" class="text-button check-claim" id="paypal-check-claim" hidden>Check claim</button>
+            <p id="paypal-claim-status" class="note claim-status" aria-live="off"></p>
+          </div>
+          <div id="paypal-memo" class="note" hidden>Payment note <strong id="paypal-memo-text"></strong>
+            <button class="text-button" type="button" data-copy="paypal-memo-text" hidden>Copy note</button>
+          </div>
           <div class="actions">
-            <a class="button" href="https://www.paypal.com/myaccount/transfer/homepage" target="_blank" rel="noopener">Open PayPal ↗</a>
-            <button class="text-button" type="button" data-copy="paypal-address" hidden>Copy email</button>
+            <a class="button" id="paypal-pay" href="https://www.paypal.com/myaccount/transfer/homepage" target="_blank" rel="noopener">Open PayPal ↗</a>
+            <button class="button" type="button" data-copy="paypal-address" hidden>Copy email</button>
           </div>
         </div>
         <div class="method">
@@ -150,19 +217,23 @@
           <p class="amount" id="upi-amount" aria-live="polite">$1.00 in INR</p>
           <p class="address" id="upi-address">kaustubhdalvi.20-3@okhdfcbank</p>
           <p class="note" id="upi-rate-note" role="status">A current USD to INR rate is needed to pay with UPI.</p>
-          <label class="claim-number" id="upi-claim-field" hidden>GitHub claim # (optional)
-            <input id="upi-claim" type="text" inputmode="numeric" maxlength="10" pattern="[1-9][0-9]{0,9}" aria-describedby="upi-claim-hint">
-          </label>
-          <p class="note" id="upi-claim-hint" aria-live="polite" hidden>Enter only the number, such as 123.</p>
+          <div class="method-claim" hidden>
+            <label class="claim-number" for="upi-claim"><span class="claim-label">GitHub claim # (optional)</span>
+              <input id="upi-claim" type="text" inputmode="numeric" maxlength="10" pattern="[1-9][0-9]{0,9}" placeholder="e.g. 123" aria-describedby="upi-claim-status">
+            </label>
+            <button type="button" class="text-button check-claim" id="upi-check-claim" hidden>Check claim</button>
+            <p id="upi-claim-status" class="note claim-status" aria-live="off"></p>
+          </div>
           <div class="actions">
             <a class="button" id="upi-pay" hidden>Open UPI app</a>
             <button class="text-button" type="button" id="upi-retry" hidden>Retry rate</button>
-            <button class="text-button" type="button" data-copy="upi-address" hidden>Copy UPI ID</button>
+            <button class="button" type="button" data-copy="upi-address" hidden>Copy UPI ID</button>
           </div>
         </div>
       </div>
       <div class="crypto"><h3>Crypto</h3><span class="small">Coming soon</span></div>
-      <p class="small" style="margin-top:16px">Already paid without a note? <a href="mailto:kaustubhdalvi.20@gmail.com?subject=Biscuit%20payment%20reference">Email Kaustubh</a> your claim number and payment reference privately.</p>
+      <p class="small recovery">Already paid without a note? <a href="mailto:kaustubhdalvi.20@gmail.com?subject=Yard%20payment%20reference">Email Kaustubh</a> your claim number and payment reference privately.</p>
+      <p class="small" id="issued-link-row" hidden><a id="issued-link" href="./bowl-stamp.html">View your stamp after confirmation →</a></p>
       <p id="copy-status" role="status" class="small"></p>
     </section>
     <section class="guest" id="guestbook" aria-labelledby="guest-heading">
@@ -184,55 +255,6 @@
     const select = selector => document.querySelector(selector);
     const freeTimerRequested = new URLSearchParams(location.search).has('free_at');
 
-    function updateUpiLink() {
-      const pay = select('#upi-pay');
-      if (!pay.dataset.amount) return;
-      const claim = select('#upi-claim');
-      select('#upi-claim-hint').hidden = claim.validity.valid;
-      claim.setAttribute('aria-invalid', String(!claim.validity.valid));
-      if (!claim.validity.valid) {
-        pay.hidden = true;
-        pay.removeAttribute('href');
-        return;
-      }
-      const params = new URLSearchParams({pa: select('#upi-address').textContent, pn: 'Kaustubh Dalvi', am: pay.dataset.amount, cu: 'INR'});
-      if (claim.value) params.set('tn', 'Biscuit #' + claim.value);
-      pay.href = 'upi://pay?' + params.toString().replace(/\+/g, '%20');
-      pay.hidden = false;
-    }
-
-    async function refreshRate() {
-      const amount = select('#upi-amount');
-      const note = select('#upi-rate-note');
-      const pay = select('#upi-pay');
-      const retry = select('#upi-retry');
-      if (retry.disabled) return;
-      retry.disabled = true;
-      retry.hidden = true;
-      pay.hidden = true;
-      pay.removeAttribute('href');
-      delete pay.dataset.amount;
-      amount.textContent = '$1.00 in INR';
-      note.textContent = 'Checking the latest USD to INR rate…';
-      try {
-        const quote = await window.BiscuitRates.getInrQuote();
-        const inr = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'}).format(Number(quote.amount));
-        const date = new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(quote.date + 'T00:00:00Z'));
-        amount.textContent = inr + ' INR';
-        note.textContent = quote.source + ' · ' + date;
-        pay.dataset.amount = quote.amount;
-        select('#upi-claim-field').hidden = false;
-        updateUpiLink();
-      } catch {
-        select('#upi-claim-field').hidden = true;
-        select('#upi-claim-hint').hidden = true;
-        note.textContent = 'The current rate is unavailable. Retry to get the INR amount.';
-        retry.hidden = false;
-      } finally {
-        retry.disabled = false;
-      }
-    }
-
     function enableCopy() {
       if (!navigator.clipboard?.writeText) return;
       for (const button of document.querySelectorAll('[data-copy]')) {
@@ -241,9 +263,10 @@
           const address = document.getElementById(button.dataset.copy).textContent;
           try {
             await navigator.clipboard.writeText(address);
-            select('#copy-status').textContent = button.dataset.copy === 'upi-address' ? 'UPI ID copied.' : 'PayPal email copied.';
+            const messages = {'upi-address': 'UPI ID copied.', 'paypal-address': 'PayPal email copied.', 'paypal-memo-text': 'Payment note copied.'};
+            select('#copy-status').textContent = messages[button.dataset.copy];
           } catch {
-            select('#copy-status').textContent = 'Select the address to copy it manually.';
+            select('#copy-status').textContent = 'Select the text to copy it manually.';
           }
         });
       }
@@ -324,15 +347,8 @@
       if (location.hash !== '#methods') select('#guestbook').scrollIntoView();
       checkFreeVisit();
     }
-    select('#upi-retry').addEventListener('click', refreshRate);
-    select('#upi-claim').addEventListener('input', updateUpiLink);
-    window.addEventListener('DOMContentLoaded', refreshRate);
-    setInterval(refreshRate, 60 * 60 * 1000);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        refreshRate();
-        if (freeTimerRequested) checkFreeVisit();
-      }
+      if (!document.hidden && freeTimerRequested) checkFreeVisit();
     });
     enableCopy();
   </script>

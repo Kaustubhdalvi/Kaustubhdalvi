@@ -19,7 +19,7 @@
         !Number.isFinite(rate) || rate < 0.01) {
       throw Error('No recent USD/INR reference rate.');
     }
-    return { amount: paise.format(rate), date, source, url };
+    return { amount: paise.format(rate), rate, date, source, url, expiresAt: published + 6 * day };
   }
 
   async function read(url, parse) {
@@ -71,11 +71,16 @@
         return await read(ecb, fromEcb);
       } catch (error) {
         // Verified Friday closing reference. Stop using it at the next scheduled release.
-        if (Date.now() >= Date.parse('2026-11-30T15:00:00Z')) throw error;
-        return quote('2026-11-27', 101.9040 / 1.0957, 'ECB (last verified)', referencePage);
+        const expiresAt = Date.parse('2026-11-30T15:00:00Z');
+        if (Date.now() >= expiresAt) throw error;
+        return { ...quote('2026-11-27', 101.9040 / 1.0957, 'ECB (last verified)', referencePage), expiresAt };
       }
     }
   }
 
-  window.BiscuitRates = { getInrQuote };
+  function inrAmount(quote, dollars) {
+    return paise.format(quote.rate * dollars);
+  }
+
+  window.BiscuitRates = { getInrQuote, inrAmount };
 })();

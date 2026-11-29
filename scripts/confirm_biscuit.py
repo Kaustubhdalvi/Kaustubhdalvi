@@ -1,7 +1,10 @@
-"""Award a point after checking a settled payment in the recipient's own account."""
+"""Confirm a settled $1 biscuit or $5 yard stamp in the recipient's own account."""
 
 import argparse
 import base64
+import csv
+from datetime import date, datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
 import getpass
 import hashlib
 import hmac
@@ -14,11 +17,15 @@ import subprocess
 import sys
 import warnings
 from urllib.parse import quote
+from urllib.request import urlopen
 
-from community import BISCUIT_LEDGER, biscuit_claim, biscuit_counts
+from bowl_stamp_art import EDITIONS, render_stamp
+from community import BISCUIT_LEDGER, NAME, biscuit_claim, biscuit_counts
 
 
 REPOSITORY = "Kaustubhdalvi/Kaustubhdalvi"
+API_ROOT = f"repos/{REPOSITORY}"
+STAMP_PAGE = "https://kaustubhdalvi.github.io/Kaustubhdalvi/bowl-stamp.html"
 CLAIM_QUERY = """
 query VerifyClaim($number:Int!) {
   viewer { id }
@@ -28,7 +35,7 @@ query VerifyClaim($number:Int!) {
     issue(number:$number) {
       id number title body lastEditedAt
       editor { ... on User { id } }
-      author { __typename ... on User { id } }
+      author { __typename ... on User { id login } }
       transfers:timelineItems(first:1,itemTypes:[TRANSFERRED_EVENT]) { totalCount }
       timelineItems(first:1,itemTypes:[RENAMED_TITLE_EVENT]) { nodes { ... on RenamedTitleEvent { previousTitle } } }
     }
@@ -46,8 +53,10 @@ def api(endpoint, payload=None, method=None):
     result = subprocess.run(args, input=json.dumps(payload) if payload is not None else None,
                             capture_output=True, text=True, timeout=60)
     if result.returncode:
-        if method == "PUT" and "HTTP 409" in result.stderr:
-            raise FileExistsError("Another credit was recorded concurrently.")
+        if method == "PATCH" and ("HTTP 409" in result.stderr or "HTTP 422" in result.stderr):
+            raise FileExistsError("The branch moved or rejected the update. No partial credit was published.")
+        if payload is None and method is None and "HTTP 404" in result.stderr:
+            raise FileNotFoundError("The requested repository path does not exist at this revision.")
         raise RuntimeError(result.stderr.strip() or "GitHub request failed.")
     response = json.loads(result.stdout)
     if response.get("errors"):
@@ -81,47 +90,160 @@ def receipt_fingerprint(key, provider, reference):
     return hmac.new(key, (provider + "/" + canonical).encode("ascii"), hashlib.sha256).hexdigest()
 
 
-def confirm(number, provider, key_path):
+def matches_inr_quote(usd, amount, day):
+    """Replay the two checkout sources for the selected ECB publication date."""
+    def matches(rate):
+        # Checkout formats the binary64 multiplication to two decimal places.
+        result = Decimal(str(float(rate) * usd)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return result == amount
+
+    frankfurter = f"https://api.frankfurter.dev/v2/rates?date={day}&base=USD&quotes=INR&providers=ECB"
+    try:
+        with urlopen(frankfurter, timeout=12) as response:
+            rates = json.load(response)
+        if any(r["base"] == "USD" and r["quote"] == "INR" and r["date"] == day and matches(r["rate"])
+               for r in rates):
+            return True
+    except (OSError, ValueError, KeyError, TypeError, ArithmeticError):
+        pass
+    ecb = ("https://data-api.ecb.europa.eu/service/data/EXR/D.USD+INR.EUR.SP00.A"
+           f"?startPeriod={day}&endPeriod={day}&detail=dataonly&format=csvdata")
+    try:
+        with urlopen(ecb, timeout=12) as response:
+            rows = csv.DictReader(response.read().decode("utf-8-sig").splitlines())
+            rates = {r["KEY"]: float(r["OBS_VALUE"]) for r in rows if r["TIME_PERIOD"] == day}
+        return matches(rates["EXR.D.INR.EUR.SP00.A"] / rates["EXR.D.USD.EUR.SP00.A"])
+    except (OSError, ValueError, KeyError, TypeError, ArithmeticError, csv.Error):
+        return False
+
+
+def verify_settlement(provider, usd):
+    currency = "USD" if provider == "paypal" else "INR"
+    entered = input(f"After matching the payer, claim and recipient, enter the settled gross from your "
+                    f"merchant account as {currency} 0.00: ").strip().upper()
+    match = re.fullmatch(r"(USD|INR) ([0-9]{1,9}(?:\.[0-9]{1,2})?)", entered)
+    if not match or match[1] != currency or Decimal(match[2]) <= 0:
+        raise ValueError(f"Expected a positive settled gross amount in {currency}.")
+    amount = Decimal(match[2])
+    if provider == "paypal":
+        if amount != usd:
+            raise ValueError(f"This claim requires a settled USD {usd}.00 payment.")
+        return
+    if usd == 1:
+        # Older biscuit checkouts did not include the quote date in the payment note.
+        quoted = input("Verified INR total quoted for this $1 biscuit at checkout, in rupees: ").strip()
+        if not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,2})?", quoted) or Decimal(quoted) != amount:
+            raise ValueError("The settled INR amount must match the original biscuit checkout quote.")
+        return
+    paid_on = date.fromisoformat(input("UPI payment date from your bank (YYYY-MM-DD): ").strip())
+    quoted_on = date.fromisoformat(input("ECB quote date shown for this payment (YYYY-MM-DD): ").strip())
+    if paid_on > datetime.now(timezone.utc).date() or not 0 <= (paid_on - quoted_on).days <= 5:
+        raise ValueError("The quote date must be within five days before or on the payment date.")
+    if not matches_inr_quote(usd, amount, quoted_on.isoformat()):
+        raise ValueError(f"Could not match the received INR amount to the published USD {usd}.00 quote for {quoted_on}.")
+
+
+def read_content(path, ref):
+    response = api(f"{API_ROOT}/contents/{path}?ref={quote(ref, safe='')}")
+    if response.get("encoding") != "base64":
+        # Contents API omits bytes for files over 1 MiB; the immutable blob still has them.
+        response = api(f"{API_ROOT}/git/blobs/{response['sha']}")
+    if response.get("encoding") != "base64":
+        raise ValueError(f"Could not read {path} at the confirmed repository revision.")
+    return base64.b64decode(response["content"])
+
+
+def stamp_files(claim, login, tip):
+    number, _, holder_id, edition = claim
+    holder = "@" + login
+    serial = f"YARD-STAMP-{number}"
+    jpeg = read_content(f"docs/stamps/{edition}.jpg", tip)
+    front, back = render_stamp(edition, holder, serial, jpeg)
+    record = {"format": "yard.stamp.v1", "serial": serial, "edition": edition, "holder": holder,
+              "holderId": holder_id, "issuer": "@Kaustubhdalvi", "claim": number,
+              "issuedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+              "artSHA256": hashlib.sha256(jpeg).hexdigest(), "svgSHA256": hashlib.sha256(front).hexdigest(),
+              "backSHA256": hashlib.sha256(back).hexdigest()}
+    stem = f"docs/stamps/issued/{number}"
+    files = {stem + ".json": json.dumps(record, indent=2) + "\n",
+             stem + ".svg": front.decode("utf-8"), stem + "-back.svg": back.decode("utf-8")}
+    for path in files:
+        try:
+            api(f"{API_ROOT}/contents/{path}?ref={quote(tip, safe='')}")
+        except FileNotFoundError:
+            continue
+        raise ValueError(f"An issued file already exists at {path}. Restore the matching ledger before confirming.")
+    return files
+
+
+def publish_credit(branch, tip, files, message):
+    parent = api(f"{API_ROOT}/git/commits/{tip}")
+    entries = [{"path": path, "type": "blob", "mode": "100644", "content": data} for path, data in files.items()]
+    tree = api(f"{API_ROOT}/git/trees", {"base_tree": parent["tree"]["sha"], "tree": entries})
+    commit = api(f"{API_ROOT}/git/commits", {"message": message, "parents": [tip], "tree": tree["sha"]})
+    api(f"{API_ROOT}/git/refs/heads/{quote(branch, safe='/')}", {"sha": commit["sha"], "force": False}, method="PATCH")
+
+
+def verified_claim(number):
     data = api("graphql", {"query": CLAIM_QUERY, "variables": {"number": number}})["data"]
     repository = data["repository"]
     if data["viewer"]["id"] != repository["owner"]["id"]:
         raise ValueError("Use gh with the repository owner's account.")
     issue = repository["issue"]
     claim = biscuit_claim(issue) if issue else None
-    if not claim or (issue["lastEditedAt"] and (issue.get("editor") or {}).get("id") != claim[2]):
-        raise ValueError("This issue must be an opted-in biscuit claim created or edited by the visitor.")
-    branch = repository["defaultBranchRef"]["name"]
-    endpoint = f"repos/{REPOSITORY}/contents/{BISCUIT_LEDGER}"
+    if (not claim or not NAME.fullmatch(issue["author"].get("login") or "")
+            or (issue["lastEditedAt"] and (issue.get("editor") or {}).get("id") != claim[2])):
+        raise ValueError("This issue must be an opted-in payment claim created or edited by the visitor.")
+    return claim, issue["author"]["login"], issue["lastEditedAt"], repository["defaultBranchRef"]["name"]
+
+
+def confirm(number, provider, key_path):
+    snapshot = verified_claim(number)
+    claim, login, _, branch = snapshot
+    stamp = len(claim) == 4
+    product = EDITIONS[claim[3]] if stamp else "biscuit"
+    points = 5 if stamp else 1
     fingerprint = None
+    verified = False
     for attempt in range(3):
-        snapshot = api(endpoint + "?ref=" + quote(branch, safe=""))
-        ledger = json.loads(base64.b64decode(snapshot["content"]))
-        biscuit_counts(ledger)
+        tip = api(f"{API_ROOT}/git/ref/heads/{quote(branch, safe='/')}")["object"]["sha"]
+        ledger = json.loads(read_content(BISCUIT_LEDGER, tip))
+        counts = biscuit_counts(ledger)
         key, tag = read_key(key_path, ledger["key_tag"])
         if fingerprint is None:
-            print(f"Confirming a settled {provider.upper()} biscuit payment for issue #{number}.", file=sys.stderr)
+            print(f"Checking {product} (USD {points}.00) for @{login}, claim #{number}.", file=sys.stderr)
             with warnings.catch_warnings():
                 warnings.simplefilter("error", getpass.GetPassWarning)
                 reference = getpass.getpass("Merchant transaction ID (UPI: bank UTR/RRN), hidden: ")
             fingerprint = receipt_fingerprint(key, provider, reference)
         existing = ledger["receipts"].get(fingerprint)
         if existing == list(claim):
-            print(f"This payment already has one point recorded for issue #{number}.")
+            print(f"This payment was already credited for issue #{number}.")
+            if stamp:
+                print(f"{STAMP_PAGE}?claim={number}")
             return
         if existing is not None:
             raise ValueError(f"This payment was already credited to issue #{existing[0]}.")
+        if stamp and any(credited[0] == number for credited in counts):
+            raise ValueError("This stamp claim is already fulfilled. Open a separate claim for each purchase.")
+        if not verified:
+            verify_settlement(provider, points)
+            verified = True
+        if verified_claim(number) != snapshot:
+            raise ValueError("The claim changed during confirmation. Recheck the visitor, design and payment before retrying.")
+        files = stamp_files(claim, login, tip) if stamp else {}
         ledger["key_tag"] = tag
         ledger["receipts"][fingerprint] = list(claim)
-        content = json.dumps(ledger, sort_keys=True, indent=2) + "\n"
+        files[BISCUIT_LEDGER] = json.dumps(ledger, sort_keys=True, indent=2) + "\n"
         try:
-            api(endpoint, {"message":f"Credit verified biscuit payment for issue #{number}",
-                           "sha":snapshot["sha"], "branch":branch,
-                           "content":base64.b64encode(content.encode()).decode()}, method="PUT")
+            publish_credit(branch, tip, files, f"Credit confirmed {product} payment for issue #{number}")
         except FileExistsError:
             if attempt < 2:
                 continue
             raise
-        print(f"Recorded one point for issue #{number}. The profile workflow will refresh the leaderboard.")
+        print(f"Recorded {points} leaderboard point{'s' if stamp else ''} for issue #{number}.")
+        if stamp:
+            print(f"{STAMP_PAGE}?claim={number}")
         return
 
 

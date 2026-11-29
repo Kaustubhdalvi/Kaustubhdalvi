@@ -1,0 +1,29 @@
+name: Claim a yard stamp
+description: Link one $5 stamp purchase to your GitHub account.
+title: "Claim a yard stamp"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Choose the design you are buying. Open one claim per purchase and put **Stamp #** followed by this issue's number in the payment note. [Return to the stamp collection](https://kaustubhdalvi.github.io/Kaustubhdalvi/feed-and-play.html#stamps) and select the same design to pay.
+
+        Kaustubh will issue the stamp to this GitHub account and award five leaderboard points after confirming the payment. To check your stamp afterward, enter your issue number in the [stamp register](https://kaustubhdalvi.github.io/Kaustubhdalvi/bowl-stamp.html).
+
+        Keep transaction details private. If the payment note is missing, email your issue number and payment reference to **kaustubhdalvi.20@gmail.com**.
+  - type: dropdown
+    id: stamp
+    attributes:
+      label: Stamp design
+      options:
+        - First Biscuit
+        - A Bowl for Two
+        - Last Light
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Stamp and leaderboard credit
+      options:
+        - label: Issue this stamp to my GitHub username and credit five points on the public leaderboard for this payment.
+          required: true

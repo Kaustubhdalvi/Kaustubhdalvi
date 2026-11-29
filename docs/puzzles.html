@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Can you crack it? · The Welcoming Committee</title>
 <meta name="description" content="Join Pip and Cocoa by the cottage for six interactive puzzles in astronomy, quantum computing, probability, data and chess.">
-<link rel="stylesheet" href="puzzles.css?v=f8a67f2416">
+<link rel="stylesheet" href="puzzles.css?v=7afd736a83">
 </head>
 <body>
 <a class="skip" href="#notebook">Skip to trail content</a>
@@ -50,18 +50,22 @@
         </div>
         <p class="trail-instructions">Submit an answer to see the reasoning. Each correct answer opens the next stop.</p>
         <ol class="trail-list" id="trail-list">
-          <li><a class="navlink" data-route="transit" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">1</span><span class="trail-label">Star transits</span><span class="trail-state">Open</span></a></li>
-          <li><a class="navlink" data-route="qubits" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">2</span><span class="trail-label">Quantum pairs</span><span class="trail-state">Locked</span></a></li>
-          <li><a class="navlink" data-route="coin" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">3</span><span class="trail-label">Coin tosses</span><span class="trail-state">Locked</span></a></li>
-          <li><a class="navlink" data-route="weather" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">4</span><span class="trail-label">Weather data</span><span class="trail-state">Locked</span></a></li>
-          <li><a class="navlink" data-route="chess" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">5</span><span class="trail-label">Mate in one</span><span class="trail-state">Locked</span></a></li>
-          <li><a class="navlink" data-route="chess-2" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">6</span><span class="trail-label">Mate in two</span><span class="trail-state">Locked</span></a></li>
+          <li><a class="navlink" data-route="transit" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">01</span><span class="trail-label">Star transits</span><span class="trail-state">Open</span></a></li>
+          <li><a class="navlink" data-route="qubits" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">02</span><span class="trail-label">Quantum pairs</span><span class="trail-state">Locked</span></a></li>
+          <li><a class="navlink" data-route="coin" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">03</span><span class="trail-label">Coin tosses</span><span class="trail-state">Locked</span></a></li>
+          <li><a class="navlink" data-route="weather" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">04</span><span class="trail-label">Weather data</span><span class="trail-state">Locked</span></a></li>
+          <li><a class="navlink" data-route="chess" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">05</span><span class="trail-label">Mate in one</span><span class="trail-state">Locked</span></a></li>
+          <li><a class="navlink" data-route="chess-2" role="link" aria-disabled="true"><span class="trail-marker" aria-hidden="true">06</span><span class="trail-label">Mate in two</span><span class="trail-state">Locked</span></a></li>
         </ol>
       </div>
       <div class="postcard-teaser">
-        <img src="postcards/send-off-stamp.jpg" width="48" height="48" alt="">
-        <div><strong>The Little Send-Off</strong>
-          <p id="postcard-hint">Cocoa’s cottage postcard, yours for solving the trail.</p>
+        <div class="postcard-teaser-heading">
+          <img src="postcards/send-off-stamp.jpg" width="48" height="48" alt="">
+          <div><strong>The Little Send-Off</strong>
+            <p id="postcard-hint">Cocoa’s cottage postcard, yours for solving the trail.</p>
+          </div>
+        </div>
+        <div class="postcard-teaser-links">
           <a id="postcard-shortcut" href="#postcard" hidden>Open your postcard</a>
           <a id="postcard-lookup" href="postcard.html#lookup">Find my issued postcard</a>
         </div>
@@ -398,14 +402,20 @@
           <img data-src="postcards/send-off-front.jpg" width="1600" height="800" alt="I cracked the trail. Six of six puzzles solved. Cocoa watches a paper boat drift away from the cottage.">
           <a class="postcard-signature front-signature" href="https://github.com/Kaustubhdalvi" aria-label="@Kaustubhdalvi on GitHub"></a>
         </div>
-        <p class="postcard-imprint">Serial assigned on claim</p>
+        <p class="postcard-imprint">
+          <span class="imprint-field"><span class="imprint-label">For</span> <span class="imprint-holder"></span></span>
+          <span class="imprint-field"><span class="imprint-label">Serial</span> <span>assigned on claim</span></span>
+        </p>
       </div>
       <div class="postcard-face postcard-reverse" aria-hidden="true" inert>
         <div class="postcard-artwork">
           <span id="preview-greeting" class="preview-greeting"></span>
           <img data-src="postcards/send-off-back-signed.jpg" width="1600" height="800" alt="From the first star to the final checkmate, you made it. Cocoa saved this little boat for you. From the yard, Kaustubh Dalvi.">
         </div>
-        <p class="postcard-imprint">Serial assigned on claim</p>
+        <p class="postcard-imprint">
+          <span class="imprint-field"><span class="imprint-label">For</span> <span class="imprint-holder"></span></span>
+          <span class="imprint-field"><span class="imprint-label">Serial</span> <span>assigned on claim</span></span>
+        </p>
       </div>
     </div>
   </div>
@@ -504,6 +514,7 @@
     if (username) saveUsername.textContent = 'Save username';
     document.getElementById('trail-handle').textContent = handle;
     document.getElementById('claim-handle').textContent = handle;
+    for (const holder of reward.querySelectorAll('.imprint-holder')) holder.textContent = handle;
     const signedLookup = document.getElementById('signed-postcard-link');
     if (username) signedLookup.setAttribute('href', 'postcard.html?lookup=' + encodeURIComponent(username));
     else signedLookup.removeAttribute('href');
@@ -623,7 +634,8 @@
       const done = index < solved;
       const locked = !username || index > solved;
       step.link.dataset.solved = String(done);
-      step.link.querySelector('.trail-marker').textContent = done ? '✓' : String(index + 1);
+      const number = String(index + 1).padStart(username ? 1 : 2, '0');
+      step.link.querySelector('.trail-marker').textContent = done ? '✓' : number;
       step.link.querySelector('.trail-state').textContent = done ? 'Solved' : locked ? 'Locked' : 'Open';
       if (locked) {
         step.link.removeAttribute('href');

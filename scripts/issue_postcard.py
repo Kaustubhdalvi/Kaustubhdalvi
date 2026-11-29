@@ -98,6 +98,15 @@ def issued_code(envelope, uid):
     return claim["code"]
 
 
+def retired_through(record):
+    if not isinstance(record, dict) or "retiredThroughIssue" not in record:
+        return None
+    cutoff = record["retiredThroughIssue"]
+    if set(record) != {"retiredThroughIssue"} or type(cutoff) is not int or cutoff < 1:
+        raise ValueError("Malformed postcard retirement marker.")
+    return cutoff
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -125,20 +134,29 @@ def get_or_issue(api, issue, branch):
     path = f"/repos/{REPO}/contents/postcards/records/{uid}.json"
     envelope = None
     for attempt in range(5):
+        retired_sha = None
         try:
             stored = api.request(path)
         except HTTPError as exc:
             if exc.code != 404:
                 raise
         else:
-            return issued_code(json.loads(base64.b64decode(stored["content"])), uid)
+            record = json.loads(base64.b64decode(stored["content"]))
+            cutoff = retired_through(record)
+            if cutoff is None:
+                return issued_code(record, uid)
+            if issue["number"] <= cutoff:
+                return None
+            retired_sha = stored["sha"]
         if envelope is None:
             envelope = make_record(issue)
         content = base64.b64encode((json.dumps(envelope, indent=2) + "\n").encode()).decode("ascii")
-        # Never send sha: GitHub must create this path, never replace it.
+        change = {"branch": branch, "message": f"Issue a puzzle postcard to GitHub user {uid}", "content": content}
+        # An existing path can only be replaced if it is still the retirement marker we read.
+        if retired_sha is not None:
+            change["sha"] = retired_sha
         try:
-            api.request(path, "PUT", {"branch": branch, "message": f"Issue a puzzle postcard to GitHub user {uid}",
-                                      "content": content})
+            api.request(path, "PUT", change)
         except HTTPError as exc:
             # Re-read after a competing creation or an unrelated branch advance.
             if exc.code not in (409, 422) or attempt == 4:
@@ -192,6 +210,8 @@ def process(event, api):
         reply_and_close(api, issue["number"], problem)
         return
     code = get_or_issue(api, issue, repo["default_branch"])
+    if code is None:
+        return
     reply_and_close(api, issue["number"], f"**Your Little Send-Off postcard is ready.** "
                     f"[Verify, view and download your postcard]({VIEWER}?code={code}).\n\n"
                     f"Your signed serial is `{code}`. This GitHub account keeps the same postcard on future claims.")
