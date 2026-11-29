@@ -1,5 +1,15 @@
 {
   "version": 1,
-  "event": null,
-  "next_free_at": null
+  "event": {
+    "id": "discussion-DC_kwDOGewqxM4BMSHz",
+    "kind": "free",
+    "issue_number": 3,
+    "issued_at": "2026-11-29T10:11:53Z",
+    "visitor": "cap",
+    "comment_id": "DC_kwDOGewqxM4BMSHz",
+    "discussion_number": 3,
+    "started_at": "2026-11-29T10:11:53Z",
+    "duration_seconds": 60
+  },
+  "next_free_at": "2026-11-29T22:11:53Z"
 }
