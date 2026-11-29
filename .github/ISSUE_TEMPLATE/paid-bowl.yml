@@ -1,0 +1,27 @@
+name: Claim a custom bowl
+description: Link a bowl payment of your chosen amount to your GitHub account.
+title: "Claim a custom bowl"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this claim if you would like one leaderboard point for your bowl. Use the same USD amount at checkout and in the claim. Put **Bowl #** followed by the issue number in your payment note.
+
+        Return to your original checkout tab to pay. If you [reopen the paid bowl](https://kaustubhdalvi.github.io/Kaustubhdalvi/feed-and-play.html#checkout), enter the USD amount from this claim again. After Kaustubh verifies the payment, your GitHub username earns one point.
+
+        Keep receipts and transaction details private. If you already paid without a note, email the issue number and reference to **kaustubhdalvi.20@gmail.com**.
+  - type: input
+    id: amount
+    attributes:
+      label: Bowl amount (USD)
+      description: Enter the amount in US dollars with up to two decimal places.
+      placeholder: "3.25"
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Leaderboard credit
+      options:
+        - label: Credit my GitHub username on the public leaderboard for this payment.
+          required: true

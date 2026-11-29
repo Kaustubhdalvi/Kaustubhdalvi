@@ -11,13 +11,16 @@
   const paypal = get('paypal-pay');
   const upi = get('upi-pay');
   const retry = get('upi-retry');
-  const biscuitClaim = claimLink.href;
-  const biscuitInstructions = get('claim-instructions').innerHTML;
+  const bowlForm = get('custom-bowl-form');
+  const bowlInput = get('custom-bowl-amount');
+  const bowlClaim = claimLink.href;
+  const bowlInstructions = get('claim-instructions').innerHTML;
   const paypalUrl = paypal.href;
   const displayInr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
   const displayDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
   const hour = 60 * 60 * 1000;
   let chosenStamp = null;
+  let customAmount = '1.00';
   let claimNumber = '';
   let verifiedClaim = false;
   let alreadyIssued = false;
@@ -29,15 +32,16 @@
   let nextRefresh;
 
   function renderCheckout() {
-    const dollars = chosenStamp ? 5 : 1;
+    const dollars = chosenStamp ? '5.00' : customAmount;
     const number = claimNumber;
     const hasNumber = /^[1-9][0-9]{0,9}$/.test(number);
-    const mayPay = chosenStamp ? verifiedClaim : (hasNumber || !number);
+    const mayPay = chosenStamp ? verifiedClaim : Boolean(customAmount) && (hasNumber || !number);
     const invalid = Boolean(number) && !hasNumber;
     const title = chosenStamp?.radio.value;
-    const memo = mayPay && hasNumber ? (title ? 'Stamp #' + number + ' · ' + title : 'Biscuit #' + number) : '';
+    const memo = mayPay && hasNumber ? (title ? 'Stamp #' + number + ' · ' + title : 'Bowl #' + number) : '';
     for (const method of methods) {
       const field = get(method + '-claim');
+      field.disabled = !dollars;
       field.setAttribute('aria-invalid', String(invalid));
       const check = get(method + '-check-claim');
       check.hidden = !chosenStamp || verifiedClaim;
@@ -48,7 +52,8 @@
     get('paypal-memo-text').textContent = memo;
     get('issued-link-row').hidden = !(chosenStamp && (verifiedClaim || alreadyIssued));
     get('issued-link').href = hasNumber ? './bowl-stamp.html?claim=' + number : './bowl-stamp.html';
-    get('paypal-amount').textContent = '$' + dollars + '.00 USD';
+    const usd = dollars ? '$' + dollars : '';
+    get('paypal-amount').textContent = usd ? usd + ' USD' : 'Enter a USD amount';
     if (mayPay) {
       paypal.href = paypalUrl;
       paypal.removeAttribute('aria-disabled');
@@ -57,8 +62,19 @@
       paypal.setAttribute('aria-disabled', 'true');
     }
 
-    const amount = quote ? window.BiscuitRates.inrAmount(quote, dollars) : null;
-    get('upi-amount').textContent = amount ? displayInr.format(Number(amount)) + ' INR' : '$' + dollars + '.00 in INR';
+    let amount;
+    if (quote && dollars) {
+      try {
+        const result = window.BiscuitRates.inrAmount(quote, dollars);
+        if (/^(?:0|[1-9][0-9]*)\.[0-9]{2}$/.test(result) && result !== '0.00') amount = result;
+      } catch {
+        // The reference may expire while the page is in the background.
+        retry.hidden = false;
+        get('upi-rate-note').textContent = 'Refresh the rate to get the INR amount.';
+      }
+    }
+    const awaitingRate = usd ? usd + ' in INR' : 'Enter a USD amount';
+    get('upi-amount').textContent = amount ? displayInr.format(amount) + ' INR' : awaitingRate;
     upi.hidden = !amount;
     if (!amount || !mayPay) {
       upi.removeAttribute('href');
@@ -68,7 +84,7 @@
     const params = new URLSearchParams({
       pa: get('upi-address').textContent, pn: 'Kaustubh Dalvi', am: amount, cu: 'INR'
     });
-    if (memo) params.set('tn', chosenStamp ? memo + ' · ECB ' + quote.date : memo);
+    params.set('tn', (memo || 'Bowl') + ' · ECB ' + quote.date);
     upi.href = 'upi://pay?' + params.toString().replace(/\+/g, '%20');
     upi.removeAttribute('aria-disabled');
   }
@@ -142,10 +158,22 @@
     }
   }
 
+  function normalizedUsd(value) {
+    const text = value.trim();
+    if (!/^(?:[0-9]+(?:\.[0-9]{0,2})?|\.[0-9]{1,2})$/.test(text)) return null;
+    const [whole, fraction = ''] = text.split('.');
+    const digits = whole.replace(/^0+/, '') || '0';
+    if (digits.length > 9) return null;
+    const amount = digits + '.' + fraction.padEnd(2, '0');
+    return amount === '0.00' ? null : amount;
+  }
+
   function checkoutUrl(edition) {
     const url = new URL(location.href);
+    url.searchParams.delete('bowl');
+    url.searchParams.delete('stamp');
     if (edition) url.searchParams.set('stamp', edition.radio.dataset.stamp);
-    else url.searchParams.delete('stamp');
+    else url.searchParams.set('bowl', customAmount ?? bowlInput.value);
     url.hash = 'checkout';
     return url;
   }
@@ -157,16 +185,38 @@
     return url.href;
   }
 
-  function choose(edition, moveFocus = true) {
-    if (chosenStamp !== edition) {
-      clearClaim();
-      claimNumber = '';
-      methods.forEach(method => { get(method + '-claim').value = ''; });
+  function resetClaimNumber() {
+    clearClaim();
+    claimNumber = '';
+    methods.forEach(method => { get(method + '-claim').value = ''; });
+  }
+
+  function showBowlAmount() {
+    const error = customAmount ? '' : 'Enter US$0.01 to US$999,999,999.99 with up to two decimal places.';
+    get('custom-bowl-error').textContent = error;
+    bowlInput.setAttribute('aria-invalid', String(!customAmount));
+    bowlInput.setCustomValidity(error);
+    const url = new URL(bowlClaim);
+    if (customAmount) {
+      url.searchParams.set('amount', customAmount);
+      claimLink.href = url.href;
+    } else {
+      claimLink.removeAttribute('href');
     }
+    claimLink.hidden = !customAmount;
+    document.querySelectorAll('[data-biscuit]').forEach(link => { link.href = checkoutUrl(null).href; });
+  }
+
+  function choose(edition, moveFocus = true) {
+    if (chosenStamp !== edition) resetClaimNumber();
     chosenStamp = edition;
-    get('payment-heading').textContent = edition ? 'Collect ' + edition.radio.value : 'Send a biscuit';
-    claimLink.href = edition ? stampClaimUrl(edition) : biscuitClaim;
-    claimLink.textContent = edition ? 'Open a stamp claim ↗' : 'Open a biscuit claim ↗';
+    bowlForm.hidden = Boolean(edition);
+    get('payment-heading').textContent = edition ? 'Collect ' + edition.radio.value : 'Send a custom bowl';
+    claimLink.textContent = edition ? 'Open a stamp claim ↗' : 'Open a bowl claim ↗';
+    if (edition) {
+      claimLink.hidden = false;
+      claimLink.href = stampClaimUrl(edition);
+    } else showBowlAmount();
     get('choose-biscuit').hidden = !edition;
     document.querySelectorAll('.claim-label').forEach(label => {
       label.textContent = edition ? 'GitHub claim # (required)' : 'GitHub claim # (optional)';
@@ -175,12 +225,12 @@
     if (edition) {
       get('claim-instructions').textContent = 'Open a GitHub claim for this design. Check its issue number below, then send US$5 with the payment note shown.';
     } else {
-      get('claim-instructions').innerHTML = biscuitInstructions;
+      get('claim-instructions').innerHTML = bowlInstructions;
     }
     renderCheckout();
     if (moveFocus) {
       history.replaceState(null, '', checkoutUrl(edition));
-      get('payment-heading').focus({ preventScroll: true });
+      (edition ? get('payment-heading') : bowlInput).focus({ preventScroll: true });
       get('checkout').scrollIntoView({ block: 'start' });
     }
   }
@@ -234,7 +284,7 @@
     const requested = new URLSearchParams(location.search).get('stamp');
     const initial = editions.find(edition => edition.radio.dataset.stamp === requested);
     showPreview(initial || editions.find(edition => edition.radio.checked) || editions[0]);
-    if (initial) choose(initial, false);
+    return initial;
   }
 
   async function refreshRate(force = false) {
@@ -261,7 +311,31 @@
     }
   }
 
-  prepareGallery();
+  const params = new URLSearchParams(location.search);
+  if (params.has('bowl')) bowlInput.value = params.get('bowl');
+  customAmount = normalizedUsd(bowlInput.value);
+  if (customAmount) bowlInput.value = customAmount;
+  const initialStamp = prepareGallery();
+  choose(params.has('bowl') ? null : (initialStamp || null), false);
+
+  function updateCustomAmount() {
+    const amount = normalizedUsd(bowlInput.value);
+    if (amount !== customAmount) resetClaimNumber();
+    customAmount = amount;
+    showBowlAmount();
+    renderCheckout();
+    history.replaceState(null, '', checkoutUrl(null));
+  }
+  bowlInput.addEventListener('input', updateCustomAmount);
+  bowlInput.addEventListener('blur', () => {
+    if (customAmount) bowlInput.value = customAmount;
+  });
+  bowlForm.addEventListener('submit', event => {
+    event.preventDefault();
+    updateCustomAmount();
+    if (customAmount) bowlInput.value = customAmount;
+    else bowlInput.reportValidity();
+  });
   document.querySelectorAll('.method-claim').forEach(row => { row.hidden = false; });
   get('choose-biscuit').addEventListener('click', () => choose(null));
   document.querySelectorAll('[data-biscuit]').forEach(link => {

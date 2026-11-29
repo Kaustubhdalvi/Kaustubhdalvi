@@ -25,6 +25,8 @@ EXTRA = "Request an extra meal for the profile puppies"
 EXTRA_CONFIRMATION = re.compile(r"Confirm extra meal #([1-9][0-9]{0,14})")
 EXTRA_CONSENT = "- [x] List my GitHub username for this extra meal once the owner verifies it."
 BISCUIT = "Claim a biscuit point"
+BOWL = "Claim a custom bowl"
+BOWL_PRODUCT = "custom-bowl"
 BISCUIT_CONSENT = "- [x] Credit my GitHub username on the public leaderboard for this payment."
 STAMP = "Claim a yard stamp"
 STAMP_CONSENT = "- [x] Issue this stamp to my GitHub username and credit five points on the public leaderboard for this payment."
@@ -208,7 +210,18 @@ def has_consent(body, label, *checkboxes):
     return form_field(body, label).replace("- [X] ", "- [x] ", 1) in checkboxes
 
 
-def biscuit_claim(issue):
+def bowl_amount(value):
+    """Return the positive USD amount as a two-decimal string, or None."""
+    if value.startswith("."):
+        value = "0" + value
+    match = re.fullmatch(r"([0-9]{1,9})(?:\.([0-9]{1,2}))?", value)
+    if not match:
+        return None
+    amount = f"{int(match[1])}.{(match[2] or '').ljust(2, '0')}"
+    return amount if amount != "0.00" else None
+
+
+def biscuit_claim(issue, *, for_leaderboard=False):
     author = issue.get("author") or {}
     renames = issue["timelineItems"]["nodes"]
     title = renames[0]["previousTitle"] if renames else issue["title"]
@@ -219,6 +232,12 @@ def biscuit_claim(issue):
     identity = (issue["number"], issue["id"], author["id"])
     if title == BISCUIT and has_consent(body, "Leaderboard credit", BISCUIT_CONSENT):
         return identity
+    if title == BOWL and has_consent(body, "Leaderboard credit", BISCUIT_CONSENT):
+        if for_leaderboard:
+            return (*identity, BOWL_PRODUCT)
+        amount = bowl_amount(form_field(body, "Bowl amount (USD)"))
+        if amount:
+            return (*identity, BOWL_PRODUCT, amount)
     if title == STAMP and has_consent(body, "Stamp and leaderboard credit", STAMP_CONSENT):
         selected = form_field(body, "Stamp design")
         for edition, label in EDITIONS.items():
@@ -239,7 +258,7 @@ def biscuit_counts(ledger):
     counts = Counter()
     stamps = set()
     for fingerprint, claim in receipts.items():
-        if (not re.fullmatch(r"[0-9a-f]{64}", fingerprint) or not isinstance(claim, list) or len(claim) not in (3, 4)
+        if (not re.fullmatch(r"[0-9a-f]{64}", fingerprint) or not isinstance(claim, list) or len(claim) not in (3, 4, 5)
                 or type(claim[0]) is not int or claim[0] < 1
                 or not all(isinstance(value, str) and value for value in claim[1:])):
             raise ValueError("Invalid biscuit payment ledger entry.")
@@ -248,7 +267,11 @@ def biscuit_counts(ledger):
             if claim[3] not in EDITIONS or claim[0] in stamps:
                 raise ValueError("Invalid or duplicate confirmed stamp claim.")
             stamps.add(claim[0])
-        counts[tuple(claim)] += 5 if stamp else 1
+        if len(claim) == 5 and (claim[3] != BOWL_PRODUCT or bowl_amount(claim[4]) != claim[4]):
+            raise ValueError("Invalid confirmed custom bowl amount.")
+        # The ledger preserves the exact confirmed gift. Later amount edits must
+        # not remove a point earned by this opted-in issue and account.
+        counts[tuple(claim[:4])] += 5 if stamp else 1
     return counts
 
 
@@ -324,8 +347,8 @@ def build_community(issues, repository, extra_meals=False, events=None, guestboo
             first_meal.setdefault(user_id, order)
             last = (when, number, user_id)
             record_meal(events, "free", number, number, when, choice, record if is_comment else None)
-        elif original in (BISCUIT, STAMP) and biscuit_payments:
-            claim = biscuit_claim(record)
+        elif original in (BISCUIT, BOWL, STAMP) and biscuit_payments:
+            claim = biscuit_claim(record, for_leaderboard=True)
             points = biscuit_payments.get(claim, 0)
             if points:
                 extras[user_id] += points

@@ -107,9 +107,9 @@
       .method + .method { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
     }
   </style>
-  <link rel="stylesheet" href="./bowl-shop.css?v=91a1c12b4acc">
-  <script defer src="./biscuit-rates.js?v=5f242a01834a"></script>
-  <script defer src="./bowl-shop.js?v=06e5f2b02dd0"></script>
+  <link rel="stylesheet" href="./bowl-shop.css?v=22650e08110b">
+  <script defer src="./biscuit-rates.js?v=2536022ad565"></script>
+  <script defer src="./bowl-shop.js?v=01645d3a9d2c"></script>
 </head>
 <body>
   <main id="methods">
@@ -117,7 +117,7 @@
     <header class="hero">
       <div class="hero-copy">
         <h1>Buy the pups a biscuit</h1>
-        <a class="button" id="quick-biscuit" data-biscuit href="./feed-and-play.html#checkout" aria-label="Send a $1 biscuit">$1 biscuit</a>
+        <a class="button" id="quick-biscuit" data-biscuit href="./feed-and-play.html#checkout">Custom bowl</a>
         <p class="status">The Paid bowl is available.</p>
       </div>
       <img class="yard-art" src="https://raw.githubusercontent.com/Kaustubhdalvi/Kaustubhdalvi/main/assets/pip-guest-yard-hd-still.png" width="1152" height="168" alt="">
@@ -194,19 +194,29 @@
     </section>
     <section class="panel checkout" id="checkout" aria-labelledby="payment-heading">
       <div class="shelf-heading">
-        <h2 id="payment-heading" tabindex="-1">Send a biscuit</h2>
-        <button id="choose-biscuit" type="button" class="button biscuit-switch" hidden>Switch to the $1 biscuit</button>
+        <h2 id="payment-heading" tabindex="-1">Send a custom bowl</h2>
+        <button id="choose-biscuit" type="button" class="button biscuit-switch" hidden>Switch to custom bowl</button>
       </div>
+      <form id="custom-bowl-form" action="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new" method="get" hidden>
+        <input type="hidden" name="template" value="paid-bowl.yml">
+        <label for="custom-bowl-amount">Bowl amount (USD)</label>
+        <div class="bowl-amount-input">
+          <span aria-hidden="true">$</span>
+          <input id="custom-bowl-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1.00" required aria-describedby="custom-bowl-error">
+        </div>
+        <p id="custom-bowl-error" class="note" role="status"></p>
+      </form>
+      <noscript><p class="small">Enter your chosen USD amount in PayPal. Enable JavaScript to calculate the UPI total.</p></noscript>
       <div class="claim">
-        <a id="payment-claim" class="claim-link" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-biscuit.yml" target="_blank" rel="noopener">Open a biscuit claim ↗</a>
-        <p id="claim-instructions">For <strong>1 leaderboard point</strong>, add your claim number to the payment note, for example <strong>Biscuit #123</strong>.</p>
+        <a id="payment-claim" class="claim-link" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new?template=paid-bowl.yml" target="_blank" rel="noopener">Open a bowl claim ↗</a>
+        <p id="claim-instructions">For <strong>1 leaderboard point</strong> per confirmed bowl, open a public claim for your chosen amount and add its number to your payment note, for example <strong>Bowl #123</strong>.</p>
       </div>
       <div class="method-grid">
         <div class="method">
           <h3>PayPal</h3>
-          <p class="amount" id="paypal-amount">$1.00 USD</p>
+          <p class="amount" id="paypal-amount">Choose your USD amount</p>
           <p class="address" id="paypal-address">kaustubhdalvi.20@gmail.com</p>
-          <p class="note">Use this email in PayPal’s Send &amp; Request.</p>
+          <p class="note">In PayPal’s Send &amp; Request, enter this email and the USD amount shown here.</p>
           <div class="method-claim" hidden>
             <label class="claim-number" for="paypal-claim"><span class="claim-label">GitHub claim # (optional)</span>
               <input id="paypal-claim" type="text" inputmode="numeric" maxlength="10" pattern="[1-9][0-9]{0,9}" placeholder="e.g. 123" aria-describedby="paypal-claim-status">
@@ -224,7 +234,7 @@
         </div>
         <div class="method">
           <h3>UPI</h3>
-          <p class="amount" id="upi-amount" aria-live="polite">$1.00 in INR</p>
+          <p class="amount" id="upi-amount" aria-live="polite">USD to INR</p>
           <p class="address" id="upi-address">kaustubhdalvi.20-3@okhdfcbank</p>
           <p class="note" id="upi-rate-note" role="status">A current USD to INR rate is needed to pay with UPI.</p>
           <div class="method-claim" hidden>

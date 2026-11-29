@@ -1,10 +1,11 @@
-"""Confirm a settled $1 biscuit or $5 yard stamp in the recipient's own account."""
+"""Confirm a settled custom bowl, $5 yard stamp or legacy $1 biscuit."""
 
 import argparse
 import base64
 import csv
 from datetime import date, datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
+from fractions import Fraction
 import getpass
 import hashlib
 import hmac
@@ -90,17 +91,25 @@ def receipt_fingerprint(key, provider, reference):
     return hmac.new(key, (provider + "/" + canonical).encode("ascii"), hashlib.sha256).hexdigest()
 
 
-def matches_inr_quote(usd, amount, day):
+def matches_inr_quote(usd, amount, day, *, historic_stamp=False):
     """Replay the two checkout sources for the selected ECB publication date."""
-    def matches(rate):
-        # Checkout formats the binary64 multiplication to two decimal places.
-        result = Decimal(str(float(rate) * usd)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        return result == amount
+    def matches(numerator, denominator=1):
+        if numerator <= 0 or denominator <= 0:
+            return False
+        # Checkout multiplies exact rates by USD cents and rounds once to INR paise.
+        paise = Fraction(usd) * 100 * Fraction(numerator) / Fraction(denominator)
+        whole, remainder = divmod(paise.numerator, paise.denominator)
+        if whole + (2 * remainder >= paise.denominator) == amount * 100:
+            return True
+        if historic_stamp:
+            previous = float(numerator) / float(denominator) * float(usd)
+            return Decimal(str(previous)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) == amount
+        return False
 
     frankfurter = f"https://api.frankfurter.dev/v2/rates?date={day}&base=USD&quotes=INR&providers=ECB"
     try:
         with urlopen(frankfurter, timeout=12) as response:
-            rates = json.load(response)
+            rates = json.load(response, parse_float=Decimal)
         if any(r["base"] == "USD" and r["quote"] == "INR" and r["date"] == day and matches(r["rate"])
                for r in rates):
             return True
@@ -111,25 +120,25 @@ def matches_inr_quote(usd, amount, day):
     try:
         with urlopen(ecb, timeout=12) as response:
             rows = csv.DictReader(response.read().decode("utf-8-sig").splitlines())
-            rates = {r["KEY"]: float(r["OBS_VALUE"]) for r in rows if r["TIME_PERIOD"] == day}
-        return matches(rates["EXR.D.INR.EUR.SP00.A"] / rates["EXR.D.USD.EUR.SP00.A"])
+            rates = {r["KEY"]: Decimal(r["OBS_VALUE"]) for r in rows if r["TIME_PERIOD"] == day}
+        return matches(rates["EXR.D.INR.EUR.SP00.A"], rates["EXR.D.USD.EUR.SP00.A"])
     except (OSError, ValueError, KeyError, TypeError, ArithmeticError, csv.Error):
         return False
 
 
-def verify_settlement(provider, usd):
+def verify_settlement(provider, usd, *, custom=False):
     currency = "USD" if provider == "paypal" else "INR"
     entered = input(f"After matching the payer, claim and recipient, enter the settled gross from your "
                     f"merchant account as {currency} 0.00: ").strip().upper()
-    match = re.fullmatch(r"(USD|INR) ([0-9]{1,9}(?:\.[0-9]{1,2})?)", entered)
+    match = re.fullmatch(r"(USD|INR) ([0-9]{1,15}(?:\.[0-9]{1,2})?)", entered)
     if not match or match[1] != currency or Decimal(match[2]) <= 0:
         raise ValueError(f"Expected a positive settled gross amount in {currency}.")
     amount = Decimal(match[2])
     if provider == "paypal":
         if amount != usd:
-            raise ValueError(f"This claim requires a settled USD {usd}.00 payment.")
+            raise ValueError(f"This claim requires a settled USD {usd:.2f} payment.")
         return
-    if usd == 1:
+    if not custom and usd == 1:
         # Older biscuit checkouts did not include the quote date in the payment note.
         quoted = input("Verified INR total quoted for this $1 biscuit at checkout, in rupees: ").strip()
         if not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,2})?", quoted) or Decimal(quoted) != amount:
@@ -139,8 +148,8 @@ def verify_settlement(provider, usd):
     quoted_on = date.fromisoformat(input("ECB quote date shown for this payment (YYYY-MM-DD): ").strip())
     if paid_on > datetime.now(timezone.utc).date() or not 0 <= (paid_on - quoted_on).days <= 5:
         raise ValueError("The quote date must be within five days before or on the payment date.")
-    if not matches_inr_quote(usd, amount, quoted_on.isoformat()):
-        raise ValueError(f"Could not match the received INR amount to the published USD {usd}.00 quote for {quoted_on}.")
+    if not matches_inr_quote(usd, amount, quoted_on.isoformat(), historic_stamp=not custom and usd == 5):
+        raise ValueError(f"Could not match the received INR amount to the published USD {usd:.2f} quote for {quoted_on}.")
 
 
 def read_content(path, ref):
@@ -201,8 +210,10 @@ def confirm(number, provider, key_path):
     snapshot = verified_claim(number)
     claim, login, _, branch = snapshot
     stamp = len(claim) == 4
-    product = EDITIONS[claim[3]] if stamp else "biscuit"
+    custom = len(claim) == 5
+    product = EDITIONS[claim[3]] if stamp else ("custom bowl" if custom else "biscuit")
     points = 5 if stamp else 1
+    usd = Decimal(claim[4]) if custom else Decimal(points)
     fingerprint = None
     verified = False
     for attempt in range(3):
@@ -211,7 +222,7 @@ def confirm(number, provider, key_path):
         counts = biscuit_counts(ledger)
         key, tag = read_key(key_path, ledger["key_tag"])
         if fingerprint is None:
-            print(f"Checking {product} (USD {points}.00) for @{login}, claim #{number}.", file=sys.stderr)
+            print(f"Checking {product} (USD {usd:.2f}) for @{login}, claim #{number}.", file=sys.stderr)
             with warnings.catch_warnings():
                 warnings.simplefilter("error", getpass.GetPassWarning)
                 reference = getpass.getpass("Merchant transaction ID (UPI: bank UTR/RRN), hidden: ")
@@ -227,7 +238,7 @@ def confirm(number, provider, key_path):
         if stamp and any(credited[0] == number for credited in counts):
             raise ValueError("This stamp claim is already fulfilled. Open a separate claim for each purchase.")
         if not verified:
-            verify_settlement(provider, points)
+            verify_settlement(provider, usd, custom=custom)
             verified = True
         if verified_claim(number) != snapshot:
             raise ValueError("The claim changed during confirmation. Recheck the visitor, design and payment before retrying.")
