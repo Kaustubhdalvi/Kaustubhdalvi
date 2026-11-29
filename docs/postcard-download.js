@@ -116,10 +116,25 @@ figcaption{
 .register-label{color:#4c6067;font:600 .64rem/1.2 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}
 figcaption a{color:inherit;text-decoration-thickness:1px;text-decoration-color:#75878a;text-underline-offset:.16em}
 .serial{font:550 .78rem/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.025em}
+#front figcaption{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:.38rem 1.25rem;padding:.7rem 4.2% .78rem;
+  border-top:2px solid #d6b777;box-shadow:inset 0 -1px #93bdcd;
+  background:#20394a;color:#f6f2e7
+}
+#front .register-entry:last-child{padding-inline-start:1.35rem;border-inline-start:1px solid #93bdcd}
+#front .register-label{color:#c3e3ef;font-size:max(.7rem,11px)}
+#front .serial{font-size:max(.84rem,13px);font-weight:600}
+#front figcaption a{color:#f6f2e7;text-decoration-color:#93bdcd}
 @media screen and (max-width:540px){
   figcaption{grid-template-columns:minmax(0,1fr);gap:.34rem}
   .register-entry{grid-template-columns:4.6rem minmax(0,1fr);align-items:baseline;column-gap:.3rem}
   .register-entry:last-child{text-align:left}
+}
+@media screen and (max-width:44rem){
+  #front figcaption{grid-template-columns:minmax(0,1fr);gap:.42rem;padding:.65rem 4.2% .7rem}
+  #front .register-entry{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .65rem}
+  #front .register-entry:last-child{padding:0;border:0;text-align:left}
+  #front .register-entry>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 }
 .actions{display:flex;flex-wrap:wrap;gap:.5rem}
 button{background:#193b50;color:#f3f7f8;font:600 .9rem/1.2 system-ui,sans-serif;border:1px solid #193b50;border-radius:5px;min-height:42px;padding:.5rem 1rem;cursor:pointer}
@@ -131,6 +146,9 @@ footer{margin:1.3rem 0;font-size:.9rem} [hidden]{display:none!important}
   :root,p,footer a{background:white;color:#152d3d}h1{font-size:18pt}p,footer{font-size:9pt}
   #card:not([hidden]) figure[hidden]{display:block!important}figure{break-inside:avoid}
   figcaption{padding:4pt 4.2%;font-size:9pt}.register-label{font-size:7pt}
+  #front figcaption{padding:5pt 4.2%;background:white;color:#20394a;box-shadow:none;border-top:1.5pt solid #20394a;border-bottom:.75pt solid #20394a}
+  #front .register-label,#front figcaption a{color:#20394a;text-decoration-color:#20394a}
+  #front .register-entry:last-child{border-color:#20394a}
   .actions{display:none}.serial{font-size:8pt}footer{margin:.5rem 0}
 }
 </style></head><body><main><h1>The Little Send-Off</h1>

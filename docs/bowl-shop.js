@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  if (new URLSearchParams(location.search).has('free_at')) return;
+
   const get = id => document.getElementById(id);
   const picker = get('stamp-picker');
   const flip = get('gallery-flip');
@@ -238,7 +240,7 @@
 
   function prepareFaces(card) {
     const front = card.querySelector('.stamp-front');
-    const back = get('stamp-back-template').content.firstElementChild.cloneNode(true);
+    const back = card.querySelector('.stamp-back') || get('stamp-back-template').content.firstElementChild.cloneNode(true);
     front.after(back);
     return { card, front, back };
   }

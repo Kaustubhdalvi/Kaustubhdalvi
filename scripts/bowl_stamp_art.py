@@ -106,11 +106,19 @@ def _render_faces(edition, title, holder, serial, jpeg):
             '<path d="M-23-1h46l-6 14h-34zM-27 16h54" stroke-width="2.2" stroke-linejoin="round"/>'
             '<path d="m0-24 2 6 7 1-5 4 1 7-5-4-6 4 2-7-5-4 7-1z" stroke-width="1.4"/></g>')
     note1, note2 = NOTES[edition]
+    if members:
+        maker_mark = (f'<path d="M230 416H306" stroke="{tint}" stroke-width=".8"/>'
+                      + lettering(306, 433, "FROM THE YARD", 9, family="Arial,sans-serif", anchor="end",
+                                  style=f'fill="{tint}" letter-spacing="1.4"')
+                      + lettering(306, 453, ISSUER, 14, anchor="end",
+                                  style=f'fill="{tint}" font-style="italic"'))
+    else:
+        maker_mark = label(180, 420, "FROM THE YARD") + handle(448, ISSUER)
     back = (label(180, 49, "THE WELCOMING COMMITTEE") + mark
             + lettering(180, 234, title, 32)
             + lettering(180, 265, note1, 17, style='font-style="italic"')
             + lettering(180, 288, note2, 17, style='font-style="italic"')
             + f'<path d="M96 312H264" stroke="{tint}" stroke-width="1"/>'
             + label(180, 348, "ISSUED TO MEMBER" if members else "COLLECTED BY") + handle(376, holder)
-            + label(180, 420, "FROM THE YARD") + handle(448, ISSUER))
+            + maker_mark)
     return face("front", front), face("reverse", back)

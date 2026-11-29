@@ -94,12 +94,9 @@
     .claim { margin: 21px 0; }
     .claim-link { font-weight: 650; }
     .claim p { margin-top: 5px; }
-    .guest { margin-top: 26px; padding: 0 clamp(3px, 1vw, 9px); }
-    .guest h2 { margin-bottom: 8px; }
-    .words { margin: 13px 0; color: var(--link); font-size: clamp(.9rem, 2.6vw, 1.03rem); line-height: 1.8; }
-    .words span { padding-right: .4rem; }
-    .guest-link { display: inline-block; margin-top: 10px; font-weight: 650; }
-    #timer-details { margin-top: 12px; scroll-margin-top: 20px; }
+    #timer-details h1 { font-size: clamp(1.55rem, 4vw, 2.25rem); }
+    #timer-details .timer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: .7rem; }
+    #timer-details #free-visit { margin-top: .5rem; }
     #free-visit output { font-variant-numeric: tabular-nums; font-weight: 650; }
     @media (max-width: 600px) {
       .method-grid { grid-template-columns: minmax(0, 1fr); }
@@ -107,13 +104,23 @@
       .method + .method { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
     }
   </style>
-  <link rel="stylesheet" href="./bowl-shop.css?v=5586137df883">
+  <link rel="stylesheet" href="./bowl-shop.css?v=03f090d3f341">
   <script defer src="./biscuit-rates.js?v=2536022ad565"></script>
-  <script defer src="./bowl-shop.js?v=28517c90a37f"></script>
+  <script defer src="./bowl-shop.js?v=a6294c68ff8e"></script>
 </head>
 <body>
   <main id="methods">
     <nav aria-label="Profile"><a id="yard" href="https://github.com/Kaustubhdalvi#the-welcoming-committee">← The Welcoming Committee</a></nav>
+    <section class="panel" id="timer-details" aria-label="Free visit availability" hidden>
+      <h1 id="message" aria-live="polite">Checking free visits…</h1>
+      <div id="free-visit" hidden>
+        <output id="countdown" aria-live="off"></output> · <time class="small" id="deadline"></time>
+      </div>
+      <div class="timer-actions">
+        <a id="timer-guestbook" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/discussions/3">Open the guestbook →</a>
+        <button class="text-button" id="retry" type="button" hidden>Check again</button>
+      </div>
+    </section>
     <header class="hero">
       <div class="hero-copy">
         <h1>Buy the pups a biscuit</h1>
@@ -160,7 +167,7 @@
         <form id="stamp-picker" action="https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new" method="get">
           <input type="hidden" name="template" value="paid-stamp.yml">
           <fieldset>
-            <legend>Choose a design</legend>
+            <legend>Which pup would you treat today?</legend>
             <p class="shelf-intro">A $5 stamp with your GitHub name, ready for your profile. Each confirmed stamp earns <strong>5 leaderboard points</strong>.</p>
             <div class="design-options">
               <label class="design-option">
@@ -188,6 +195,19 @@
         <div class="member-print">
           <div class="stamp-stage" id="golden-bowl-preview">
             <div class="stamp-face stamp-front"><img src="./stamps/golden-bowl.jpg" width="560" height="700" loading="lazy" decoding="async" alt="Cocoa peers into a golden bowl on a cottage doorstep lit by a hanging lantern."></div>
+            <div class="stamp-face stamp-back" aria-hidden="true" inert>
+              <div class="stamp-paper member-paper">
+                <div class="stamp-cancel" aria-hidden="true"><span>Yard<br>Post</span></div>
+                <div class="member-recipient">
+                  <p class="stamp-label">Member preview</p>
+                  <p class="stamp-holder">Your GitHub name</p>
+                </div>
+                <div class="maker-imprint">
+                  <p>From the yard</p>
+                  <a class="maker-signature" href="https://github.com/Kaustubhdalvi" aria-label="Creator @Kaustubhdalvi on GitHub">@Kaustubhdalvi</a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="member-copy">
@@ -279,20 +299,6 @@
       <p class="small" id="issued-link-row" hidden><a id="issued-link" href="./bowl-stamp.html">View your stamp after confirmation →</a></p>
       <p id="copy-status" role="status" class="small"></p>
     </section>
-    <section class="guest" id="guestbook" aria-labelledby="guest-heading">
-      <h2 id="guest-heading">Sit with the pups</h2>
-      <p>How would you spend a minute with Pip and the puppies?</p>
-      <p class="words"><span aria-hidden="true">🐾</span> <strong>pet</strong> · <strong>cuddle</strong> · <strong>treat</strong> · <strong>play</strong> · <strong>comfort</strong> · <strong>boop</strong></p>
-      <p class="small">Leave one word in a new top-level guestbook comment. The first eligible comment earns 1 point and starts the shared 12-hour wait for the next free visit.</p>
-      <a class="guest-link" id="claim" href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/discussions/3">Open the guestbook →</a>
-      <div id="timer-details" hidden>
-        <p class="small" role="status" id="message"></p>
-        <div id="free-visit" hidden>
-          <output id="countdown" aria-live="off"></output> · <time class="small" id="deadline"></time>
-        </div>
-        <button class="text-button" id="retry" type="button" hidden>Check again</button>
-      </div>
-    </section>
   </main>
   <script>
     const select = selector => document.querySelector(selector);
@@ -378,22 +384,26 @@
       } catch {
         freeVisit.hidden = true;
         retry.hidden = false;
-        message.textContent = 'The timer is unavailable. You can still leave a guestbook comment.';
+        message.textContent = 'The free visit timer is unavailable.';
       } finally {
         checking = false;
       }
     }
 
     if (freeTimerRequested) {
-      select('#timer-details').hidden = false;
+      document.title = 'Free visit availability · The Welcoming Committee';
+      const details = select('#timer-details');
+      for (const section of select('main').children) {
+        if (section.tagName !== 'NAV') section.hidden = section !== details;
+      }
       select('#retry').addEventListener('click', checkFreeVisit);
-      if (location.hash !== '#methods') select('#guestbook').scrollIntoView();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkFreeVisit();
+      });
       checkFreeVisit();
+    } else {
+      enableCopy();
     }
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && freeTimerRequested) checkFreeVisit();
-    });
-    enableCopy();
   </script>
 </body>
 </html>

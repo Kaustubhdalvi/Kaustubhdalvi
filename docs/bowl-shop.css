@@ -46,7 +46,7 @@ main { width: min(calc(100% - 32px), 912px); }
   margin-top: clamp(1.2rem, 3vw, 1.8rem);
   padding: clamp(1.15rem, 3.4vw, 2rem);
   display: grid;
-  grid-template-columns: clamp(8.5rem, 18vw, 11rem) minmax(0, 1fr);
+  grid-template-columns: clamp(9.6rem, 18vw, 11rem) minmax(0, 1fr);
   align-items: center;
   gap: clamp(1.4rem, 4.5vw, 3rem);
   color: #f5f1e7;
@@ -56,6 +56,14 @@ main { width: min(calc(100% - 32px), 912px); }
 }
 .member-print { padding-inline: .25rem; filter: drop-shadow(0 3px 4px #0b182666); }
 .member-print .stamp-front { background: #efdfb9; }
+.member-print .member-paper { justify-content: space-between; gap: .18rem; padding: .65rem .7rem; }
+.member-paper .stamp-cancel > span { width: 1.95rem; height: 1.95rem; font-size: .54rem; }
+.member-paper .stamp-cancel::after { width: 1.8rem; height: 9px; }
+.member-paper .stamp-label { font-size: .64rem; letter-spacing: .06em; }
+.member-paper .stamp-holder { margin: .1rem 0 0; font-size: 1.03rem; }
+.maker-imprint { border-top: 1px solid #b8a16f; padding-top: .22rem; color: #64481e; text-align: right; }
+.maker-imprint p { font: 550 .63rem/1.2 system-ui, sans-serif; }
+.maker-signature { display: inline-block; color: inherit; font: italic 600 .84rem/1.35 Georgia, serif; text-underline-offset: .13em; }
 .member-label { margin: 0 0 .4rem; color: #efd396; font: 650 .73rem/1.25 system-ui, sans-serif; letter-spacing: .11em; text-transform: uppercase; }
 .member-copy .stamp-caption { justify-content: flex-start; gap: .35rem; }
 .member-copy h3 { font-size: clamp(1.48rem, 3.2vw, 2rem); }
