@@ -26,6 +26,18 @@
     </picture>
   </header>
   <div class="layout" id="notebook" tabindex="-1">
+    <div class="trail-account">
+      <form id="trail-entry" hidden novalidate>
+        <label for="trail-username">Your GitHub username</label>
+        <p id="username-hint">Cocoa will address your postcard to this name.</p>
+        <div class="entry-fields">
+          <input type="text" id="trail-username" name="username" placeholder="@username" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="username-hint username-error">
+          <button type="submit" id="save-username">Start the trail</button>
+        </div>
+        <p id="username-error" role="alert"></p>
+      </form>
+      <div id="trail-account-summary" hidden>Playing as <strong id="trail-handle"></strong> <button type="button" id="edit-username">Change username</button></div>
+    </div>
     <nav class="challenge-nav" aria-label="Puzzle trail">
       <h2 class="nav-title">Puzzle trail</h2>
       <p id="trail-count">0 of 6 solved</p>
@@ -42,6 +54,7 @@
         <div><strong>The Little Send-Off</strong>
           <p id="postcard-hint">Solve all six puzzles to turn over Cocoa’s postcard.</p>
           <a id="postcard-shortcut" href="#postcard" hidden>Open your postcard</a>
+          <a id="postcard-lookup" href="postcard.html#lookup">Find my issued postcard</a>
         </div>
       </div>
     </nav>
@@ -94,7 +107,7 @@
 </form>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
 <details hidden class="actions"><summary>See the reasoning</summary><p><strong>96 minutes.</strong> Both planets cross the same stellar diameter. By Kepler’s third law, orbital radius scales as period to the power ⅔. Speed is circumference divided by period, so the time to cross the star scales as the cube root of the period.</p><p>The outer planet takes <span class="math">∛(27/8) = 3/2</span> times as long. Multiply 64 minutes by 3/2 to get 96.</p></details>
-<div class="foot" hidden><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#qubits">Next · Quantum pairs →</a></div></article>
+<div class="foot" hidden><a class="next" href="#qubits">Next · Quantum pairs →</a></div></article>
 
 <article hidden id="qubits" aria-labelledby="t-qubits">
 <p class="domain">Quantum computing</p><h2 id="t-qubits" tabindex="-1">Two fair qubits</h2>
@@ -133,7 +146,7 @@
   </div>
 </div></details>
 
-<div class="foot" hidden><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#coin">Next · Coin tosses →</a></div></article>
+<div class="foot" hidden><a class="next" href="#coin">Next · Coin tosses →</a></div></article>
 
 <article hidden id="coin" aria-labelledby="t-coin">
 <p class="domain">Probability</p><h2 id="t-coin" tabindex="-1">Race to three tosses</h2>
@@ -200,7 +213,7 @@
 </form>
 <p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
 <details hidden class="actions"><summary>See the reasoning</summary><p><strong>2/3.</strong> Start at the first H. If the next toss is H, the next T seals an HHT win. If the next two tosses are TH, HTH wins. If they are TT, you are back to waiting for the first H.</p><p>One round yields an HHT win with probability 1/2, an HTH win with 1/4, and a restart with 1/4. Conditioning on a decisive round gives (1/2)/(3/4) = 2/3.</p></details>
-<div class="foot" hidden><a href="https://github.com/Kaustubhdalvi/Kaustubhdalvi/blob/main/examples/puzzle_checks.py">Verify with Python</a><a class="next" href="#weather">Next · Weather data →</a></div></article>
+<div class="foot" hidden><a class="next" href="#weather">Next · Weather data →</a></div></article>
 
 <article hidden id="weather" aria-labelledby="t-weather">
 <p class="domain">Data verification</p><h2 id="t-weather" tabindex="-1">Which run would you ship?</h2>
@@ -364,12 +377,18 @@
   <div class="postcard-stage" id="postcard-stage">
     <div class="postcard-paper">
       <div class="postcard-face">
-        <img data-src="postcards/send-off-front.jpg" width="1600" height="800" alt="I cracked the trail. Six of six puzzles solved. Cocoa watches a paper boat drift away from the cottage.">
-        <a class="postcard-signature front-signature" href="https://github.com/Kaustubhdalvi" aria-label="@Kaustubhdalvi on GitHub"></a>
+        <div class="postcard-artwork">
+          <img data-src="postcards/send-off-front.jpg" width="1600" height="800" alt="I cracked the trail. Six of six puzzles solved. Cocoa watches a paper boat drift away from the cottage.">
+          <a class="postcard-signature front-signature" href="https://github.com/Kaustubhdalvi" aria-label="@Kaustubhdalvi on GitHub"></a>
+        </div>
+        <p class="postcard-imprint">Serial assigned on claim</p>
       </div>
       <div class="postcard-face postcard-reverse" aria-hidden="true" inert>
-        <img data-src="postcards/send-off-back.jpg" width="1600" height="800" alt="Dear puzzler, from the first star to the final checkmate, you made it. Cocoa saved this little boat for you. From the yard.">
-        <a class="postcard-signature back-signature" href="https://github.com/Kaustubhdalvi" aria-label="Signed by @Kaustubhdalvi on GitHub"></a>
+        <div class="postcard-artwork">
+          <span id="preview-greeting" class="preview-greeting"></span>
+          <img data-src="postcards/send-off-back-signed.jpg" width="1600" height="800" alt="From the first star to the final checkmate, you made it. Cocoa saved this little boat for you. From the yard, Kaustubh Dalvi.">
+        </div>
+        <p class="postcard-imprint">Serial assigned on claim</p>
       </div>
     </div>
   </div>
@@ -377,8 +396,8 @@
     <button type="button" id="postcard-flip" aria-controls="postcard-stage" aria-pressed="false">Flip postcard</button>
     <span id="postcard-side" role="status">Front</span>
   </div>
-  <p class="claim-note" id="claim-note">Submit the public GitHub issue to claim one signed postcard for your account. It includes your handle and answer submission. Your postcard link will appear in the issue.</p>
-  <div class="postcard-links"><a id="claim-postcard" aria-describedby="claim-note">Claim on GitHub</a><a href="postcard.html#lookup">Find my issued postcard</a></div>
+  <p class="claim-note" id="claim-note">Submit the public GitHub issue while signed in as <strong id="claim-handle"></strong>. Once your GitHub account matches the name on your postcard, you’ll receive the signed copy and its permanent serial in the issue.</p>
+  <div class="postcard-links"><a id="claim-postcard" aria-describedby="claim-note">Claim my serial on GitHub</a></div>
 </section>
 <div class="foot" hidden><a href="https://github.com/Kaustubhdalvi#the-welcoming-committee">Return to the yard</a><a class="next" href="#transit">Revisit star transits</a></div>
 </section>
@@ -428,12 +447,74 @@
   function attemptKey(step) {
     return progressKey + '-attempt-' + step.route;
   }
+  const usernameKey = progressKey + '-username';
+  const entryForm = document.getElementById('trail-entry');
+  const usernameInput = document.getElementById('trail-username');
+  const usernameError = document.getElementById('username-error');
+  const accountSummary = document.getElementById('trail-account-summary');
+  const lookup = document.getElementById('postcard-lookup');
+  const lookupSlot = lookup.parentElement;
+  const saveUsername = document.getElementById('save-username');
+  function normalizeUsername(value) {
+    const login = (value || '').trim().replace(/^@/, '');
+    // An enterprise-managed account can include its enterprise shortcode after an underscore.
+    const maxLength = login.includes('_') ? 100 : 39;
+    return login.length <= maxLength && /^[a-z0-9]+(?:-[a-z0-9]+)*(?:_[a-z0-9]+)?$/i.test(login) ? login : '';
+  }
+  let username = normalizeUsername(readSaved(usernameKey));
   let solved = savedProgress();
   let active = 0;
   const reward = document.getElementById('postcard');
   const claim = document.getElementById('claim-postcard');
   const flip = document.getElementById('postcard-flip');
   const stage = document.getElementById('postcard-stage');
+  function showAccount() {
+    const handle = username ? '@' + username : '';
+    document.getElementById('notebook').classList.toggle('awaiting-username', !username);
+    (username ? lookupSlot : entryForm).appendChild(lookup);
+    entryForm.hidden = Boolean(username);
+    accountSummary.hidden = !username;
+    usernameInput.value = username;
+    saveUsername.textContent = username ? 'Save username' : solved ? 'Continue the trail' : 'Start the trail';
+    document.getElementById('trail-handle').textContent = handle;
+    document.getElementById('claim-handle').textContent = handle;
+    const greeting = document.getElementById('preview-greeting');
+    greeting.textContent = username ? 'Dear ' + handle + ',' : '';
+    greeting.style.setProperty('--greeting-size', Math.min(3.5, 148 / greeting.textContent.length) + 'cqw');
+    if (!reward.hidden) {
+      if (username) updateClaimLink();
+      else {
+        reward.hidden = true;
+        claim.removeAttribute('href');
+        document.getElementById('postcard-shortcut').hidden = true;
+        document.getElementById('postcard-hint').hidden = false;
+      }
+    }
+  }
+  entryForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const login = normalizeUsername(usernameInput.value);
+    if (!login) {
+      usernameInput.setAttribute('aria-invalid', 'true');
+      usernameError.textContent = 'Use your GitHub username, such as @octocat or an enterprise name like alex_acme. Enter the handle without a profile URL or spaces.';
+      usernameInput.focus();
+      return;
+    }
+    usernameInput.removeAttribute('aria-invalid');
+    usernameError.textContent = '';
+    const editing = Boolean(username);
+    username = login;
+    save(usernameKey, username);
+    showAccount();
+    if (editing) document.getElementById('edit-username').focus();
+    else openRoute(true);
+  });
+  document.getElementById('edit-username').addEventListener('click', () => {
+    entryForm.hidden = false;
+    accountSummary.hidden = true;
+    entryForm.appendChild(lookup);
+    usernameInput.focus();
+  });
   function flipPostcard() {
     const back = stage.classList.toggle('is-reversed');
     stage.querySelectorAll('.postcard-face').forEach((face, index) => {
@@ -454,13 +535,16 @@
     document.getElementById('postcard-hint').hidden = true;
     document.getElementById('postcard-shortcut').hidden = false;
     for (const image of stage.querySelectorAll('img[data-src]')) image.src = image.dataset.src;
+    updateClaimLink();
+  }
+  function updateClaimLink() {
     const request = new URL('https://github.com/Kaustubhdalvi/Kaustubhdalvi/issues/new');
     request.searchParams.set('title', '[Postcard] The Little Send-Off');
     // Older trail saves record the solved prefix and restore each accepted choice from its answer key.
     const answers = steps.map(step => step.acceptedAnswer ?? step.response.correct);
     request.searchParams.set('body', [
       'I completed the six puzzles and would like The Little Send-Off issued to my GitHub account.',
-      '', '<!--', 'Trail answers: ' + answers.join(','), '-->'
+      '', '<!--', 'Trail answers: ' + answers.join(','), 'Puzzler: @' + username, '-->'
     ].join('\n'));
     claim.setAttribute('href', request.href);
   }
@@ -488,7 +572,7 @@
     document.getElementById('trail-count').textContent = solved + ' of ' + steps.length + ' solved';
     steps.forEach((step, index) => {
       const done = index < solved;
-      const locked = index > solved;
+      const locked = !username || index > solved;
       step.link.dataset.solved = String(done);
       step.link.querySelector('.trail-marker').textContent = done ? '✓' : String(index + 1);
       step.link.querySelector('.trail-state').textContent = done ? 'Solved' : locked ? 'Locked' : 'Open';
@@ -501,7 +585,7 @@
         step.link.removeAttribute('role');
         step.link.removeAttribute('aria-disabled');
       }
-      if (index === active) step.link.setAttribute('aria-current', 'step');
+      if (username && index === active) step.link.setAttribute('aria-current', 'step');
       else step.link.removeAttribute('aria-current');
       for (const choice of step.choices) choice.disabled = locked;
       step.reasoning.hidden = !done && step.lastAnswer === null;
@@ -509,10 +593,16 @@
       const lab = step.exercise.querySelector('.lab');
       if (lab) lab.hidden = step.reasoning.hidden;
     });
-    if (solved === steps.length && reward.hidden) revealPostcard();
+    if (username && solved === steps.length && reward.hidden) revealPostcard();
     else if (solved === steps.length - 1) document.getElementById('postcard-hint').textContent = 'One checkmate left to open Cocoa’s postcard.';
   }
   function openRoute(moveFocus) {
+    document.querySelector('.pages').hidden = !username;
+    if (!username) {
+      updateTrail();
+      if (moveFocus) usernameInput.focus();
+      return;
+    }
     const route = location.hash.slice(1);
     const wantsPostcard = route === 'postcard';
     const requested = wantsPostcard ? steps.length - 1 : steps.findIndex(step => step.route === route);
@@ -550,7 +640,7 @@
     step.form.addEventListener('submit', event => {
       event.preventDefault();
       const selected = step.form.querySelector('.choice:checked');
-      if (active !== index || index > solved || !selected) return;
+      if (!username || active !== index || index > solved || !selected) return;
       const answer = Number(selected.value);
       step.lastAnswer = answer;
       note.hidden = true;
@@ -566,6 +656,7 @@
       updateTrail();
     });
   });
+  showAccount();
   openRoute(false);
   window.addEventListener('hashchange', () => {
     if (location.hash !== '#notebook') openRoute(true);
@@ -579,6 +670,12 @@
     });
   }
   window.addEventListener('storage', event => {
+    if (event.key === usernameKey) {
+      username = normalizeUsername(readSaved(usernameKey));
+      showAccount();
+      openRoute(false);
+      return;
+    }
     const previous = solved;
     if (event.key === progressKey) {
       solved = Math.max(solved, savedProgress());

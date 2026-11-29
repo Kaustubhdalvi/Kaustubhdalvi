@@ -18,7 +18,7 @@ button, input, textarea { font: inherit; }
 button, summary { cursor: pointer; }
 :where(button, a, input, textarea, summary):focus-visible { outline: 3px solid #ce9241; outline-offset: 3px; }
 .back-link { font-size: .9rem; }
-header { margin: 16px 0; }
+header { margin: 28px 0 20px; }
 h1 { font: 500 clamp(2.05rem, 5vw, 3.2rem)/1.07 var(--serif); letter-spacing: -.045em; margin: 0; }
 header p { margin: 5px 0 0; color: var(--muted); }
 .scene { cursor: pointer; isolation: isolate; perspective: 1900px; }
@@ -29,20 +29,24 @@ header p { margin: 5px 0 0; color: var(--muted); }
 .front { transform: rotateY(0); background: #132837; }
 .back { transform: rotateY(180deg); background: var(--paper); }
 .face img { display: block; width: 100%; height: auto; aspect-ratio: 2; }
-.art-back { position: relative; }
-.credit { display: block; position: absolute; border-radius: 2px; }
+.art { position: relative; container-type: inline-size; }
+.credit { display: block; position: absolute; border-radius: 2px; color: #fff4dc; right: 2.9%; bottom: 4.1%; width: 16%; height: 7.5%; }
 .credit:hover, .credit:focus-visible { box-shadow: 0 0 0 2px currentColor; }
-.front .credit { color: #fff4dc; right: 2.9%; bottom: 4.1%; width: 16%; height: 7.5%; }
-.back .credit { color: var(--pencil); left: 3.5%; top: 79.5%; width: 33%; height: 12%; }
-.imprint { position: absolute; left: 60%; top: 68%; max-width: 24%; color: var(--pencil); line-height: 1.16; }
-.imprint span, .imprint a { display: block; }
-.imprint span { font: 650 .66rem/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
-.imprint a { color: inherit; margin: 3px 0; font: italic 500 clamp(.9rem, 1.8vw, 1.13rem)/1.1 var(--serif); overflow-wrap: anywhere; }
-#serial { display: block; max-width: 100%; border: 0; background: transparent; color: inherit; padding: 2px 0; text-align: left; font: 600 clamp(.67rem, 1.4vw, .79rem)/1.2 ui-monospace, monospace; overflow-wrap: anywhere; text-decoration: underline dotted; text-underline-offset: .22em; }
+.greeting { position: absolute; left: 4.2%; top: 32%; width: 51%; height: 12%; display: flex; align-items: center; font: italic var(--greeting-size, 3.5cqw)/1.05 var(--serif); color: #223749; overflow-wrap: anywhere; }
+.imprint { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; padding: .55rem 3.8%; color: var(--pencil); background: var(--paper); border-top: 1px solid #9aa8a5; font: italic 500 .94rem/1.25 var(--serif); }
+.imprint > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.imprint a { color: inherit; }
+.serial { font: 600 .75rem/1.4 ui-monospace, monospace; letter-spacing: .015em; }
+#viewer { margin-top: 1.5rem; }
+#card-title { margin: 0 0 .8rem; font: 500 clamp(1.6rem, 4vw, 2.2rem)/1.15 var(--serif); }
+#context { margin: 1.25rem 0 .65rem; font-weight: 600; overflow-wrap: anywhere; }
+#context:empty, #action-status:empty { display: none; }
+#action-status { color: var(--muted); font-size: .9rem; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 14px; margin: 15px 0; }
 .actions button, .search button { border-radius: 6px; padding: 8px 15px; min-height: 42px; font-size: .92rem; font-weight: 620; }
-#flip, .search button { background: var(--action); color: var(--on-action); border: 1px solid transparent; }
-#copy { margin-inline-start: auto; border: 1px solid var(--edge); background: transparent; color: var(--link); }
+#view, #flip, .search button { background: var(--action); color: var(--on-action); border: 1px solid transparent; }
+#copy { margin-inline-start: auto; }
+#download, #copy { border: 1px solid var(--edge); background: transparent; color: var(--link); }
 #side, #copy-status { color: var(--muted); font-size: .89rem; }
 #copy-status:empty { display: none; }
 details { padding: 12px 0; border-top: 1px solid var(--edge); }
@@ -60,9 +64,19 @@ input { width: 21em; }
 textarea { width: 100%; font: .88rem/1.4 ui-monospace, monospace; }
 #manual-copy { margin-bottom: 16px; }
 @media (max-width: 620px) {
-  .imprint { position: static; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; max-width: none; padding: 7px 10px; border-top: 1px dashed #82949b; }
-  .imprint a { font-size: .96rem; }
-  #serial { min-height: 30px; margin-inline-start: auto; font-size: .75rem; }
   dl div { grid-template-columns: 7em 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .rotor { transition: none; } }
+@media print {
+  @page { margin: 12mm; }
+  body { color: #163247; background: white; }
+  main { width: min(100%, 155mm); margin: 0 auto; }
+  body:has(#viewer:not([hidden])) #lookup, .back-link, #viewer .actions,
+  #copy-status, #manual-copy, #certificate { display: none; }
+  .scene { perspective: none; }
+  .rotor { display: block; }
+  .scene .rotor, .scene .face { transform: none; }
+  .face { margin: .5rem 0; box-shadow: none; border: 1px solid #a5bdca; break-inside: avoid; }
+  .imprint { font-size: 9pt; }
+  .serial { font-size: 8pt; }
+}

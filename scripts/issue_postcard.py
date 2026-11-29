@@ -24,6 +24,9 @@ VIEWER = "https://kaustubhdalvi.github.io/Kaustubhdalvi/postcard.html"
 # Transit, qubits, coin, weather, rook and quiet move, in the trail's order.
 ANSWERS = (1, 1, 2, 1, 1, 2)
 OPT_IN = "I completed the six puzzles and would like The Little Send-Off issued to my GitHub account."
+TRAIL_URL = "https://kaustubhdalvi.github.io/Kaustubhdalvi/puzzles.html"
+RETRY_CLAIM = (f"Finish all six puzzles, then [open a fresh postcard claim from the trail]({TRAIL_URL}). "
+               "Submit the prefilled claim without editing it.")
 REPLY_MARK = "<!-- welcoming-committee:postcard-v1 -->"
 ISSUE_QUERY = """
 query($owner:String!, $repo:String!, $number:Int!) {
@@ -36,13 +39,26 @@ query($owner:String!, $repo:String!, $number:Int!) {
 """
 
 
-def correct_answers(body):
-    text = (body or "").replace("\r\n", "\n").strip()
-    lines = text.splitlines()
-    if len(lines) == 5 and lines[:3] == [OPT_IN, "", "<!--"] and lines[-1] == "-->":
-        text = lines[3]
-    match = re.fullmatch(r"Trail answers: ([0-2](?:,[0-2]){5})", text)
-    return bool(match and tuple(map(int, match[1].split(","))) == ANSWERS)
+def claim_problem(body, author_login):
+    """Check the submitted answers and, for named claims, the authenticated issue author."""
+    lines = (body or "").replace("\r\n", "\n").strip().split("\n")
+    if lines[:3] == [OPT_IN, "", "<!--"] and lines[-1] == "-->":
+        lines = lines[3:-1]
+    elif len(lines) != 1:
+        return RETRY_CLAIM
+    answer_line = "Trail answers: " + ",".join(map(str, ANSWERS))
+    if len(lines) not in (1, 2) or lines[0] != answer_line:
+        return RETRY_CLAIM
+    if len(lines) == 2:
+        match = re.fullmatch(r"Puzzler: @([A-Za-z0-9][A-Za-z0-9_-]{0,99})", lines[1])
+        if not match:
+            return RETRY_CLAIM
+        requested = match[1]
+        if requested.lower() != author_login.lower():
+            return (f"The trail was played as `@{requested}` and this claim was submitted as `@{author_login}`. "
+                    f"Sign in to GitHub as `@{requested}`, or change your username on the trail to `@{author_login}`, "
+                    f"then [open a fresh claim]({TRAIL_URL}#postcard).")
+    return None
 
 
 def signature(envelope, check=True):
@@ -62,10 +78,10 @@ def make_record(issue, *, self_check=False):
     uid = user["id"]
     code = f"YARD-SEND-{uid}-{secrets.token_hex(6).upper()}"
     claim = {"format": "yard.postcard.v1", "purpose": "issuer-self-test" if self_check else "trail-completion",
-             "code": code, "design": DESIGN, "holder": "@" + user["login"], "holderId": uid,
+             "code": code, "design": DESIGN, "artVersion": 2, "holder": "@" + user["login"], "holderId": uid,
              "issuer": ISSUER, "trail": TRAIL, "earnedAt": issue["created_at"], "issue": issue["number"],
              "frontSHA256": hashlib.sha256((ART / "send-off-front.jpg").read_bytes()).hexdigest(),
-             "backSHA256": hashlib.sha256((ART / "send-off-back.jpg").read_bytes()).hexdigest()}
+             "backSHA256": hashlib.sha256((ART / "send-off-back-signed.jpg").read_bytes()).hexdigest()}
     data = json.dumps(claim, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return {"payload": base64.b64encode(data).decode("ascii"), "signature": signature(data, check=False)}
 
@@ -76,6 +92,7 @@ def issued_code(envelope, uid):
     claim = json.loads(base64.b64decode(envelope["payload"], validate=True))
     if (claim["holderId"] != uid or claim["format"] != "yard.postcard.v1" or claim["issuer"] != ISSUER
             or claim["purpose"] != "trail-completion" or claim["trail"] != TRAIL or claim["design"] != DESIGN
+            or ("artVersion" in claim and (type(claim["artVersion"]) is not int or claim["artVersion"] != 2))
             or not re.fullmatch(rf"YARD-SEND-{uid}-[A-F0-9]{{12}}", claim["code"])):
         raise ValueError("The stored postcard does not match this account and trail.")
     return claim["code"]
@@ -166,25 +183,31 @@ def process(event, api):
     # Never reply to a substituted or transferred issue or a different author.
     if not live or live["id"] != issue["node_id"] or (live.get("author") or {}).get("id") != user["node_id"]:
         return
-    if (live["lastEditedAt"] or live["title"] != TITLE or (live["body"] or "").replace("\r\n", "\n") != (issue["body"] or "").replace("\r\n", "\n")
-            or not correct_answers(issue["body"])):
-        reply_and_close(api, issue["number"], "This request could not be credited. Finish all six puzzles, then "
-                        "[open a fresh postcard claim from the trail](https://kaustubhdalvi.github.io/"
-                        "Kaustubhdalvi/puzzles.html). Submit the prefilled claim without editing it.")
+    if (live["lastEditedAt"] or live["title"] != TITLE or
+            (live["body"] or "").replace("\r\n", "\n") != (issue["body"] or "").replace("\r\n", "\n")):
+        problem = RETRY_CLAIM
+    else:
+        problem = claim_problem(issue["body"], user["login"])
+    if problem:
+        reply_and_close(api, issue["number"], problem)
         return
     code = get_or_issue(api, issue, repo["default_branch"])
     reply_and_close(api, issue["number"], f"**Your Little Send-Off postcard is ready.** "
-                    f"[Open, flip and share your postcard]({VIEWER}?code={code}).\n\n"
+                    f"[Verify, view and download your postcard]({VIEWER}?code={code}).\n\n"
                     f"Your signed serial is `{code}`. This GitHub account keeps the same postcard on future claims.")
 
 
 def self_check():
     test = {"user": {"id": 1, "login": "issuer-check"}, "number": 0, "created_at": "2000-01-01T00:00:00Z"}
     answer_line = "Trail answers: 1,1,2,1,1,2"
-    if not all(correct_answers(body) for body in (answer_line, f"{OPT_IN}\r\n\r\n<!--\r\n{answer_line}\r\n-->")) or any(correct_answers(body) for body in [
-        "", "Trail answers: 1,1,2,1,1", "Trail answers: 1,1,2,1,1,0", "Trail answers: 1,1,2,1,1,2\nextra"
-    ]):
-        raise RuntimeError("The six-answer validator failed its controls.")
+    legacy = f"{OPT_IN}\r\n\r\n<!--\r\n{answer_line}\r\n-->"
+    named = f"{OPT_IN}\n\n<!--\n{answer_line}\nPuzzler: @Issuer-Check_acme\n-->"
+    if (any(claim_problem(body, "issuer-check_acme") for body in (answer_line, legacy, named)) or
+            claim_problem(named, "different-user") in (None, RETRY_CLAIM) or
+            any(claim_problem(body, "issuer-check_acme") != RETRY_CLAIM for body in (
+                "", "Trail answers: 1,1,2,1,1", "Trail answers: 1,1,2,1,1,0", answer_line + "\nextra",
+                named.replace("Puzzler: @", "Puzzler: "), named.replace("Issuer-Check_acme", "user/name")))):
+        raise RuntimeError("The six-answer and claim-account checks failed their controls.")
     envelope = make_record(test, self_check=True)
     altered = dict(envelope, payload=base64.b64encode(b"changed").decode("ascii"))
     if not signature(envelope) or signature(altered):
@@ -195,7 +218,8 @@ def self_check():
         pass
     else:
         raise RuntimeError("A diagnostic signature was accepted as a completion.")
-    print("Issuer self-check passed for all six answers, both artwork files and the published signing key.")
+    print("Issuer self-check passed for named and legacy claims, account matching, all six answers, "
+          "both artwork files and the published signing key.")
 
 
 if __name__ == "__main__":

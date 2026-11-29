@@ -3,73 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The Little Send-Off, a two-sided keepsake for solvers of The Welcoming Committee’s six-puzzle trail.">
-  <title>The Little Send-Off · The Welcoming Committee</title>
+  <meta name="description" content="Verify a postcard earned on The Welcoming Committee’s six-puzzle trail.">
+  <title>Find an issued postcard · The Welcoming Committee</title>
   <link rel="stylesheet" href="postcard.css">
+  <script defer src="postcard-download.js"></script>
   <script defer src="postcard.js"></script>
 </head>
 <body>
   <main>
     <a class="back-link" href="puzzles.html">← Back to the puzzle trail</a>
-    <header>
-      <h1>The Little Send-Off</h1>
-      <p id="context" aria-live="polite">Postcard preview · Solve all six puzzles to earn yours.</p>
-    </header>
-
-    <div class="scene" id="scene">
-      <div class="rotor">
-        <div class="face front" id="front">
-          <img src="postcards/send-off-front.jpg" width="1600" height="800" alt="The Welcoming Committee. I cracked the trail. Six of six puzzles solved. Cocoa watches a paper boat sail past the cottage.">
-          <a class="credit" href="https://github.com/Kaustubhdalvi" aria-label="@Kaustubhdalvi on GitHub" title="@Kaustubhdalvi on GitHub"></a>
+    <section id="lookup" aria-labelledby="lookup-title">
+      <header>
+        <h1 id="lookup-title">Find an issued postcard</h1>
+        <p>Check a postcard from The Welcoming Committee’s six-puzzle trail.</p>
+      </header>
+      <form action="postcard.html" method="get" role="search">
+        <label for="lookup-input">Solver’s GitHub username or postcard serial</label>
+        <div class="search">
+          <input id="lookup-input" type="text" name="lookup" maxlength="101" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username or YARD-SEND-…">
+          <button type="submit">Verify postcard</button>
         </div>
-        <div class="face back" id="back" inert aria-hidden="true">
-          <div class="art-back">
-            <img src="postcards/send-off-back.jpg" width="1600" height="800" alt="Dear puzzler, from the first star to the final checkmate, you made it. Cocoa saved this little boat for you. From the yard. To the one who cracked the trail.">
-            <a class="credit" href="https://github.com/Kaustubhdalvi" aria-label="Signed by @Kaustubhdalvi on GitHub" title="Visit @Kaustubhdalvi on GitHub"></a>
+      </form>
+      <p id="context" role="status" aria-live="polite"></p>
+      <div id="verified-actions" class="actions" hidden>
+        <button type="button" id="view" aria-controls="viewer">View postcard</button>
+        <button type="button" id="download">Download signed postcard</button>
+      </div>
+      <p id="action-status" role="status"></p>
+    </section>
+    <section id="viewer" aria-labelledby="card-title" hidden>
+      <h2 id="card-title" tabindex="-1">The Little Send-Off</h2>
+      <div class="scene" id="scene">
+        <div class="rotor">
+          <div class="face front" id="front">
+            <div class="art">
+              <img id="front-art" width="1600" height="800" alt="Cocoa watches a paper boat sail past the cottage. I cracked the trail. Six of six puzzles solved.">
+              <a class="credit" href="https://github.com/Kaustubhdalvi" aria-label="@Kaustubhdalvi on GitHub"></a>
+            </div>
+            <div class="imprint">
+              <span>Earned by <a id="front-holder"></a></span>
+              <span class="serial">No. <span id="front-serial"></span></span>
+            </div>
           </div>
-          <div class="imprint">
-            <span id="imprint-label">Postcard preview</span>
-            <a id="recipient" hidden></a>
-            <button type="button" id="serial" aria-controls="certificate" title="View the verification record" hidden></button>
+          <div class="face back" id="back" inert aria-hidden="true">
+            <div class="art">
+              <span id="greeting" class="greeting" hidden></span>
+              <img id="back-art" width="1600" height="800" alt="">
+            </div>
+            <div class="imprint">
+              <span id="back-holder"></span>
+              <a class="serial" id="serial" href="#certificate" title="See the signed verification record"></a>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="actions">
-      <button type="button" id="flip" aria-controls="scene" hidden>Turn postcard over</button>
-      <span id="side" aria-live="polite"></span>
-      <button type="button" id="copy" hidden>Copy for GitHub</button>
-    </div>
-    <p id="copy-status" role="status"></p>
-    <div id="manual-copy" hidden>
-      <label for="snippet">Copy this into your profile README</label>
-      <textarea id="snippet" rows="7" readonly></textarea>
-    </div>
-
-    <details id="certificate" hidden>
-      <summary>Verification record</summary>
-      <p>The issuer’s signature matches the recorded solver, serial and both sides of this postcard.</p>
-      <dl>
-        <div><dt>Solver at issue</dt><dd id="signed-solver"></dd></div>
-        <div><dt>GitHub account</dt><dd><a id="account-id"></a></dd></div>
-        <div><dt>Issued</dt><dd id="issued"></dd></div>
-        <div><dt>Claim</dt><dd><a id="claim-issue"></a></dd></div>
-        <div><dt>Serial</dt><dd id="signed-code"></dd></div>
-      </dl>
-    </details>
-
-    <details id="lookup">
-      <summary>Find an issued postcard</summary>
-      <form action="postcard.html" method="get">
-        <label for="lookup-input">Solver’s GitHub username or postcard serial</label>
-        <div class="search">
-          <input id="lookup-input" type="text" name="lookup" maxlength="101" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username">
-          <button type="submit">Find postcard</button>
-        </div>
-      </form>
-    </details>
-    <noscript><p>Enable JavaScript to flip a postcard or verify its serial.</p></noscript>
+      <div class="actions">
+        <button type="button" id="flip" aria-controls="scene">Turn postcard over</button>
+        <span id="side" aria-live="polite"></span>
+        <button type="button" id="copy">Copy for GitHub</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <div id="manual-copy" hidden>
+        <label for="snippet">Copy this into your profile README</label>
+        <textarea id="snippet" rows="7" readonly></textarea>
+      </div>
+      <details id="certificate">
+        <summary>Verification record</summary>
+        <p>The issuer signed the solver, serial and fingerprints of both images. Both images match this record.</p>
+        <dl>
+          <div><dt>Solver at issue</dt><dd id="signed-solver"></dd></div>
+          <div><dt>GitHub account</dt><dd><a id="account-id"></a></dd></div>
+          <div><dt>Issued</dt><dd id="issued"></dd></div>
+          <div><dt>Claim</dt><dd><a id="claim-issue"></a></dd></div>
+          <div><dt>Serial</dt><dd id="signed-code"></dd></div>
+        </dl>
+      </details>
+    </section>
+    <noscript><p>Enable JavaScript to check a postcard’s signature.</p></noscript>
   </main>
 </body>
 </html>
