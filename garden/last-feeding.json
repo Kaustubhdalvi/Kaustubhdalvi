@@ -1,15 +1,15 @@
 {
   "version": 1,
   "event": {
-    "id": "discussion-DC_kwDOGewqxM4BMSHz",
+    "id": "discussion-DC_kwDOGewqxM4BMY6X",
     "kind": "free",
     "issue_number": 3,
-    "issued_at": "2026-11-29T10:11:53Z",
+    "issued_at": "2026-11-30T11:34:17Z",
     "visitor": "cap",
-    "comment_id": "DC_kwDOGewqxM4BMSHz",
+    "comment_id": "DC_kwDOGewqxM4BMY6X",
     "discussion_number": 3,
-    "started_at": "2026-11-29T10:11:53Z",
+    "started_at": "2026-11-30T11:34:17Z",
     "duration_seconds": 60
   },
-  "next_free_at": "2026-11-29T22:11:53Z"
+  "next_free_at": "2026-11-30T23:34:17Z"
 }
